@@ -3,87 +3,74 @@ import type { Page } from '@/lib/types';
 import { t } from '@/lib/i18n';
 import { gradeLabel } from '@/lib/grade';
 import { asset, localRoute } from '@/lib/paths';
-import { urlize, truncate, plainSummary } from '@/lib/text';
+import { truncate, plainSummary } from '@/lib/text';
 import IconScribe from '@/components/shell/IconScribe.astro';
+import {
+  cultureLabel,
+  plateKind,
+  sealClass,
+  sigilPath,
+} from '@/lib/plate';
 
 interface Props {
   page: Page;
+  index?: number;
 }
 
 const { page } = Astro.props;
 const { lang, frontmatter: fm } = page;
 
-const kind =
-  page.kind === 'culture-hub'
-    ? 'culture'
-    : page.kind === 'section'
-      ? page.sec === 'traditions'
-        ? 'sub'
-        : 'cat'
-      : page.kind === 'episode'
-        ? 'ep'
-        : page.sec === 'traditions'
-          ? 'sub'
-          : 'art';
-
-const labelKey: Record<string, string> = {
-  culture: 'cardCulture',
-  cat: 'cardCat',
-  sub: 'cardSub',
-  ep: 'cardEpisode',
-  art: 'cardArt',
-};
-
-const background = fm.card_bg ?? '';
-const backgroundKind = fm.card_bg_kind ?? (background.toLowerCase().endsWith('.gif') ? 'gif' : 'static');
-const isGif = Boolean(background) && backgroundKind === 'gif';
-const image = background ? asset(`img/${background}`) : '';
+const kind = plateKind(page);
+const cult = page.culture ?? 'base';
 const href = localRoute(lang, page.route);
-const themes = (fm.themes ?? []).map(urlize);
-const description = fm.tagline ? truncate(fm.tagline, 90) : plainSummary(page.body, 90);
-const placeholder = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const sub = fm.tagline ? truncate(fm.tagline, 90) : plainSummary(page.body, 90);
+const seal = sealClass(fm.grade);
+const sealText = fm.grade ? gradeLabel(lang, fm.grade) : t(lang, 'gradeDraft');
+const cultName = cultureLabel(lang, cult);
+const d = sigilPath(kind);
+const cardBg = typeof fm.card_bg === 'string' ? fm.card_bg.trim() : '';
+const mediaSrc = cardBg ? asset(`img/${cardBg.replace(/^\/+/, '')}`) : '';
+const canSave =
+  page.kind === 'article' ||
+  page.kind === 'episode' ||
+  page.kind === 'saga' ||
+  page.kind === 'chapter';
 ---
 
-<li
-  class:list={['card', `card--${kind}`, background && 'card--media', isGif && 'card--gif']}
-  data-culture={page.culture ?? 'base'}
-  data-kind={kind}
-  data-themes={themes.length ? themes.join(' ') : undefined}
->
-  <a class:list={['art', !background && 'art--fall']} href={href} tabindex="-1" aria-hidden="true">
-    {background && (
-      isGif ? (
-        <img data-gif={image} alt="" src={placeholder} />
-      ) : (
-        <img src={image} alt="" loading="lazy" />
-      )
-    )}
-    <span class="art-fall" aria-hidden="true" hidden={Boolean(background)}></span>
-    <span class="art-lattice" aria-hidden="true"></span>
-    <span class="art-seal" aria-hidden="true"></span>
-    {kind === 'ep' && background && <span class="art-play" aria-hidden="true"></span>}
-  </a>
-  <div class="body">
-    <div class="card-top">
-      <span class="card-kind">{t(lang, labelKey[kind])}</span>
-      {fm.grade && <span class="card-grade">{gradeLabel(lang, fm.grade)}</span>}
-      {(kind === 'art' || kind === 'ep') && (
+<li>
+  <a class="card" data-culture={cult} data-kind={kind} href={href}>
+    <span class="card__face">
+      <span class="card__rule" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class:list={['card__window', mediaSrc && 'card__window--art']} aria-hidden="true">
+        {mediaSrc ? (
+          <img class="card__media" src={mediaSrc} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <svg class="card__sigil" viewBox="0 0 100 100">
+            <path d={d}></path>
+          </svg>
+        )}
+      </span>
+      <span class="card__title">{page.title}</span>
+      {sub ? <span class="card__sub">{sub}</span> : <span class="card__sub" aria-hidden="true">&nbsp;</span>}
+      <span class="card__foot">
+        <i class:list={['seal', seal]} aria-hidden="true"></i>
+        <span class="card__seal-text">{sealText}</span>
+        <span class="card__culture">{cultName}</span>
+      </span>
+      {canSave && (
         <button
           type="button"
-          class="card-save"
+          class="card__save"
           data-save
           data-save-path={href}
           data-save-title={page.title}
-          data-save-culture={page.culture ?? ''}
+          data-save-culture={cult}
           data-save-kind={kind}
           title={t(lang, 'readingSave')}
           aria-label={t(lang, 'readingSave')}
           aria-pressed="false"
         ><IconScribe /></button>
       )}
-    </div>
-    <h3><a href={href}>{page.title}</a></h3>
-    <p>{description}</p>
-    <span class="card-go" aria-hidden="true"></span>
-  </div>
+    </span>
+  </a>
 </li>

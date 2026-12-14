@@ -82,6 +82,14 @@ pre{
 #app.note-mode{--_rail:var(--rail-icon)}
 #app.note-mode.rail-collapsed{--_rail:0px}
 #app.note-mode #main{padding:0;display:flex;flex-direction:column;overflow:hidden;width:100%;max-width:none;min-width:0}
+#app.note-focus #rl,#app.note-focus #panel,#app.note-focus .rbot{opacity:.28;pointer-events:none;filter:saturate(.6)}
+#app.note-focus #main{opacity:1}
+.cultvis{margin:12px 0;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--a) 35%,var(--b));background:color-mix(in srgb,var(--a) 8%,var(--s))}
+.cultvis__h{margin:0 0 6px;font:650 1rem/1.3 var(--font)}
+.cultvis__lead{margin:0 0 8px}
+.ovl .mdl:focus{outline:none}
+.ovl .mdl:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+#ctx button:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
 #app.note-mode #rl .rb{
   justify-content:center;padding:10px 4px;gap:0;font-size:0;min-height:40px;
 }
@@ -987,7 +995,7 @@ en:{
  msg_label:'Message',how_publish:'How to publish',branch_l:'Branch',push_origin:' push to origin',
  commit_btn:'Commit',revert_btn:'Revert last commit',nothing_run:'Nothing run yet.',
  new_page_h:'New page',new_page_help:'Created as an unsaved draft. Nothing is written to the project until you press Save.',
- create_draft:'Create draft',new_cult_h:'New culture',new_cult_help:'Created as unsaved drafts (folders, theme and banner).',
+ create_draft:'Create draft',new_cult_h:'New culture',new_cult_help:'Created as unsaved drafts (folders, theme, banner). Starts hidden (cascade draft) until you publish the culture hub.',
  settings_h:'Settings',settings_help:'Adds "Edit this page", "Report a correction" and "Page history" links under every article.',
  sections_h:'Site sections',sections_help:'Turn Recommendations or Stories off for the whole site, or only for one culture. Site-wide Off wins. Stories cards live in data/stories.json (edit via Files or this list).',
  sections_recs:'Recommendations (Continue exploring)',sections_stories:'Stories (short bestiary cards)',
@@ -1057,7 +1065,7 @@ fa:{
  msg_label:'پیام Commit',how_publish:'چطور Publish شود',branch_l:'Branch',push_origin:' push به origin',
  commit_btn:'Commit',revert_btn:'Revert آخرین Commit',nothing_run:'هنوز چیزی اجرا نشده.',
  new_page_h:'صفحهٔ جدید',new_page_help:'به‌صورت draft موقت ساخته می‌شود. تا Save نزنید چیزی روی پروژه نوشته نمی‌شود.',
- create_draft:'ساخت draft',new_cult_h:'Culture جدید',new_cult_help:'به‌صورت draft موقت (پوشه، Theme و banner) ساخته می‌شود.',
+ create_draft:'ساخت draft',new_cult_h:'Culture جدید',new_cult_help:'به‌صورت draft موقت (پوشه، Theme و banner). از ابتدا پنهان است تا hub را Publish کنید.',
  settings_h:'Settings',settings_help:'لینک‌های «ویرایش این صفحه»، «گزارش اصلاح» و «تاریخچهٔ صفحه» را زیر مقاله‌ها اضافه می‌کند.',
  sections_h:'بخش‌های سایت',sections_help:'پیشنهادها یا داستانک‌ها را برای کل سایت یا فقط یک فرهنگ خاموش کنید. Off سراسری بر فرهنگ‌ها غالب است. کارت‌های داستانک در data/stories.json هستند.',
  sections_recs:'پیشنهادها (ادامهٔ کاوش)',sections_stories:'داستانک‌ها (کارت‌های بهترین‌نامه)',
@@ -1150,15 +1158,34 @@ function leafLabel(p){const leaf=p.split('/').pop().replace(/\.md$/,'').replace(
  if(parts[0]==='episodes')return{title:leaf.replace(/-/g,' '),sub:'episode'};
  return{title:leaf.replace(/-/g,' '),sub:parts.slice(0,-1).join(' / ')||'page'}}
 function showCtx(x,y,items){const m=$('#ctx');if(!items||!items.length){hideCtx();return}
- m.hidden=false;m.style.display='block';m.innerHTML=items.map(it=>it==='-'?'<div class="sep"></div>':`<button type="button" class="${it.bad?'bad':''}" data-i="${esc(it.id)}">${esc(it.label)}</button>`).join('');
+ m.hidden=false;m.style.display='block';m.setAttribute('role','menu');
+ m.innerHTML=items.map(it=>it==='-'?'<div class="sep" role="separator"></div>':`<button type="button" role="menuitem" class="${it.bad?'bad':''}" data-i="${esc(it.id)}">${esc(it.label)}</button>`).join('');
  const r=m.getBoundingClientRect(),vx=Math.min(x,innerWidth-r.width-8),vy=Math.min(y,innerHeight-r.height-8);
  m.style.left=vx+'px';m.style.top=vy+'px';
- m.querySelectorAll('button').forEach(b=>b.onclick=()=>{const it=items.find(i=>i&&i.id===b.dataset.i);hideCtx();if(it&&it.run)it.run()})}
-function hideCtx(){const m=$('#ctx');if(m){m.hidden=true;m.style.display='none';m.innerHTML=''}}
+ const btns=[...m.querySelectorAll('button')];let bi=0;
+ const focusBtn=i=>{bi=(i+btns.length)%btns.length;btns[bi]&&btns[bi].focus()};
+ btns.forEach((b,i)=>b.onclick=()=>{const it=items.find(it=>it&&it.id===b.dataset.i);hideCtx();if(it&&it.run)it.run()});
+ m.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();hideCtx();return}
+  if(e.key==='ArrowDown'){e.preventDefault();focusBtn(bi+1)}
+  if(e.key==='ArrowUp'){e.preventDefault();focusBtn(bi-1)}
+  if(e.key==='Home'){e.preventDefault();focusBtn(0)}
+  if(e.key==='End'){e.preventDefault();focusBtn(btns.length-1)}};
+ if(btns[0])btns[0].focus()}
+function hideCtx(){const m=$('#ctx');if(m){m.hidden=true;m.style.display='none';m.innerHTML='';m.removeAttribute('role')}}
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#ctx'))hideCtx()});
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();return}
- if(e.key==='Escape'){hideCtx();closePalette()}
+ if(e.key==='Escape'){hideCtx();closePalette();const app=$('#app');if(app)app.classList.remove('note-focus')}
+ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='f'){e.preventDefault();const app=$('#app');if(app)app.classList.toggle('note-focus')}
+});
+/* Keyboard open for tree context menus (Shift+F10 / ContextMenu key) */
+document.addEventListener('keydown',e=>{
+ if(e.key!=='ContextMenu'&&!(e.shiftKey&&e.key==='F10'))return;
+ const item=e.target.closest&&e.target.closest('#panel .item, #panel details[data-ctx] > summary');
+ if(!item)return;e.preventDefault();
+ const r=item.getBoundingClientRect();
+ if(item.classList.contains('item'))showCtx(r.left,r.bottom,treeCtx(item.dataset.p));
+ else{const d=item.closest('details[data-ctx]');if(d)showCtx(r.left,r.bottom,folderCtx(d))}
 });
 function openPalette(){
  let el=$('#pal');if(!el){el=document.createElement('div');el.id='pal';el.innerHTML='<div class="box"><input type="search" id="palq" placeholder="Jump to page, culture, review…" autocomplete="off"><ul id="pall"></ul></div>';document.body.appendChild(el);
@@ -1191,7 +1218,9 @@ function openPalette(){
 function closePalette(){const el=$('#pal');if(el)el.classList.remove('on')}
 function treeCtx(p){
  const cultHub=p.match(/^content\/(\w+)\/cultures\/([^/]+)\/_index\.md$/);
+ const sagaHub=p.match(/^content\/(\w+)\/cultures\/([^/]+)\/sagas\/([^/]+)\/_index\.md$/);
  const secHub=p.match(/^content\/(\w+)\/cultures\/([^/]+)\/([^/]+)\/_index\.md$/);
+ const sagaChap=p.match(/^content\/(\w+)\/cultures\/([^/]+)\/sagas\/([^/]+)\/(?!_index)([^/]+)\.md$/);
  const cultLeaf=p.match(/^content\/(\w+)\/cultures\/([^/]+)\/([^/]+)\/(?!_index)([^/]+)\.md$/);
  const items=[
   {id:'open',label:'Open',run:()=>openFile(p)},
@@ -1203,8 +1232,16 @@ function treeCtx(p){
    {id:'addpage',label:'Add page to this culture…',run:()=>wizPage({lang:cultHub[1],culture:cultHub[2]})},
    {id:'addsec',label:'Create section…',run:()=>wizNewSection(cultHub[1],cultHub[2])}
   );
+ }else if(sagaHub){
+  items.push({id:'addchap',label:'Add chapter…',run:()=>wizSagaChapter(sagaHub[1],sagaHub[2],sagaHub[3])});
  }else if(secHub){
-  items.push({id:'addpage',label:'Add page to this section…',run:()=>wizPage({lang:secHub[1],culture:secHub[2],section:secHub[3]})});
+  const secItems=[{id:'addpage',label:'Add page to this section…',run:()=>wizPage({lang:secHub[1],culture:secHub[2],section:secHub[3]})}];
+  if(secHub[3]==='sagas'){
+   secItems.push({id:'addsaga',label:'New saga (parent + first chapter)…',run:()=>wizSaga(secHub[1],secHub[2])});
+  }
+  items.push(...secItems);
+ }else if(sagaChap){
+  items.push({id:'addchap',label:'Add chapter in this saga…',run:()=>wizSagaChapter(sagaChap[1],sagaChap[2],sagaChap[3])});
  }else if(cultLeaf){
   items.push({id:'addsib',label:'Add page in '+cultLeaf[3]+'…',run:()=>wizPage({lang:cultLeaf[1],culture:cultLeaf[2],section:cultLeaf[3]})});
  }else{
@@ -1301,6 +1338,9 @@ function pContent(){const md=allFiles().filter(f=>f.startsWith('content/'));$('#
 /* ===== dashboard / review ===== */
 const issues={drafts:a=>a.draft&&!a.index,stale:a=>a.stale,nosrc:a=>!a.sources&&!a.index,untr:a=>a.missing.length&&!a.index,stubs:a=>a.stub&&!a.index,orphan:a=>a.orphan&&!a.index};
 function pDash(){const pg=audit.filter(a=>!a.index),n=k=>audit.filter(issues[k]).length,ch=(git.status||'').split('\n').filter(Boolean);
+ const hiddenCults=cultures().filter(cu=>{
+  const idx=`content/en/cultures/${cu}/_index.md`;const raw=fmOf(idx)||'';
+  return/^draft:\s*true\b/m.test(raw)||/^cascade:\s*\n(?:[ \t]+.*\n)*?[ \t]+draft:\s*true\b/m.test(raw+'\n')});
  $('#main').innerHTML=`<div class="page-canvas"><h2>${t('dash')}</h2>
  <div class="guide"><b>${t('dash_how')}</b>
  <ol>${t('dash_ol')}</ol>
@@ -1308,9 +1348,11 @@ function pDash(){const pg=audit.filter(a=>!a.index),n=k=>audit.filter(issues[k])
  <div class="guide" style="margin-top:12px"><b>${t('dash_onboard')}</b>
  <ol>${t('dash_onboard_ol')}</ol></div>
  <p class="msg" style="margin:0">${t('dash_counts')}</p><div class="stats" style="margin-top:12px">${[['all',t('st_pages'),pg.length],['drafts',t('st_drafts'),n('drafts')],['stubs',t('st_stubs'),n('stubs')],['stale',t('st_stale'),n('stale')],['nosrc',t('st_nosrc'),n('nosrc')],['orphan',t('st_orphan'),n('orphan')],['untr',t('st_untr'),n('untr')]].map(([k,l,v])=>`<button class="stat" data-r="${k}"><b>${v}</b><span>${l}</span></button>`).join('')}<button class="stat" data-v="publish"><b>${ch.length}</b><span>${t('st_uncommitted')}</span></button></div>
+ ${hiddenCults.length?`<h3 style="margin-top:22px">Hidden cultures</h3><p class="msg" style="margin:0 0 8px">These culture hubs are drafted (cascade). Open one and check <b>Live on the site</b> to publish.</p><div class="row" style="flex-wrap:wrap;gap:8px">${hiddenCults.map(cu=>'<button type="button" data-openh="content/en/cultures/'+esc(cu)+'/_index.md">'+esc(cu)+'</button>').join('')}</div>`:''}
  <h3 style="margin-top:22px">${t('quick')}</h3><div class="row" style="flex-wrap:wrap;gap:8px"><button class="pri" id="qp">${t('qa_page')}</button><button id="qc">${t('qa_cult')}</button><button id="qv">${t('qa_prev')}</button><button id="qk">${t('qa_chk')}</button><button id="qpal">${t('qa_jump')}</button>${site().repo?`<button id="qi">GitHub issues ↗</button><button id="qr">Pull requests ↗</button>`:''}</div>
  <h3 style="margin-top:22px">${t('uncommitted')}</h3><pre>${esc(ch.join('\n')||t('clean_tree'))}</pre></div>`;
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rf=b.dataset.r;view='review';render()});document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+ document.querySelectorAll('[data-openh]').forEach(b=>b.onclick=()=>{view='content';render();openFile(b.getAttribute('data-openh'))});
  $('#qp').onclick=()=>{view='content';render();wizPage()};$('#qc').onclick=()=>{view='content';render();wizCulture()};$('#qv').onclick=()=>$('#bpv').click();$('#qk').onclick=()=>$('#bchk').click();
  if($('#qpal'))$('#qpal').onclick=()=>openPalette();
  if(site().repo){$('#qi').onclick=()=>window.open(site().repo+'/issues');$('#qr').onclick=()=>window.open(site().repo+'/pulls')}}
@@ -1320,10 +1362,11 @@ function pReview(){const L={all:t('rev_all'),drafts:t('rev_drafts'),stubs:t('rev
  <div class="table-wrap"><table><thead><tr><th>${t('th_page')}</th><th>${t('th_lang')}</th><th>${t('th_grade')}</th><th>${t('th_reviewed')}</th><th>${t('th_flags')}</th></tr></thead><tbody>${rows.map(a=>`<tr class="go" data-p="${esc(a.path)}"><td>${esc(a.title)}<br><span class="msg" style="margin:0">${esc(a.path.replace('content/',''))}</span></td><td>${a.lang}</td><td>${esc(a.grade)}</td><td>${esc(a.reviewed||'-')}</td><td>${a.stub?'<span class="tag">stub</span>':''}${a.draft&&!a.stub?'<span class="tag">draft</span>':''}${a.stale?'<span class="tag">review</span>':''}${a.sources?'':'<span class="tag">no sources</span>'}${a.orphan?'<span class="tag">no related</span>':''}${a.missing.map(m=>`<span class="tag">no ${m}</span>`).join('')}</td></tr>`).join('')||`<tr><td colspan=5 class="ok">${t('rev_none')}</td></tr>`}</tbody></table></div></div>`;
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{rf=b.dataset.r;pReview()});document.querySelectorAll('tr.go').forEach(r=>r.onclick=()=>openFile(r.dataset.p))}
 /* ===== new page / culture wizards (create DRAFTS, not files) ===== */
-const cultures=()=>Object.keys(themes()).filter(k=>k!=='base'),SECS=['characters','stories','history','traditions'],SECFA={characters:'شخصیت‌ها',stories:'داستان‌ها',history:'تاریخ',traditions:'سنت‌ها'};
-const SEC_LABEL={characters:'Characters',stories:'Stories',history:'History',traditions:'Traditions'};
+const cultures=()=>Object.keys(themes()).filter(k=>k!=='base'),SECS=['characters','stories','history','sagas','traditions'],SECFA={characters:'شخصیت‌ها',stories:'داستان‌ها',history:'تاریخ',sagas:'حماسه و روایت‌های بلند',traditions:'سنت‌ها'};
+const SEC_LABEL={characters:'Characters',stories:'Stories',history:'History',sagas:'Sagas',traditions:'Traditions'};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-const cultIdx=(cu,title,tag)=>`---\ntitle: ${q(title)}\nculture: ${cu}\nquote: ""\nquoteSource: ""\ntagline: ${q(tag||'')}\ncascade:\n  culture: ${cu}\n---\n\nAbout ${title}.\n`;
+const cultIdx=(cu,title,tag,opts)=>{opts=opts||{};const hide=opts.hide!==false; /* new cultures start hidden until published */
+ return`---\ntitle: ${q(title)}\nculture: ${cu}\nquote: ""\nquoteSource: ""\ntagline: ${q(tag||'')}\ncascade:\n  culture: ${cu}${hide?'\n  draft: true':''}\n${hide?'draft: true\n':''}---\n\nAbout ${title}.\n`};
 const secIdx=(l,s)=>`---\ntitle: ${q(l==='fa'&&SECFA[s]?SECFA[s]:(SEC_LABEL[s]||cap(s)))}\ncascade:\n  sec: ${s}\n---\n`;
 const fm=o=>'---\n'+Object.entries(o).filter(([k,v])=>v!==''&&v!==undefined&&!(Array.isArray(v)&&!v.length)).map(([k,v])=>Array.isArray(v)?k+':\n'+v.map(x=>'  - '+q(x)).join('\n'):k+': '+(typeof v==='string'&&!/^\d{4}-\d\d-\d\d$/.test(v)?q(v):v)).join('\n')+'\n---\n';
 const ensure=(p,t)=>{if(!allFiles().includes(p))setDraft(p,t)};
@@ -1357,12 +1400,12 @@ function createPage(){try{const g=id=>$('#'+id).value.trim(),ty=g('ty'),lg=g('lg
  const se=ty==='culture'?sectionKeyOf():'';
  if(ty==='culture'&&!/^[a-z0-9-]+$/.test(se))throw Error('section: use a-z, 0-9 and dashes only');
  const base={tagline:g('tg'),grade:g('gr'),sources:g('so').split('\n').map(s=>s.trim()).filter(Boolean),reviewed:today()};
- const mk=(l,title)=>{let path,front;if(ty==='culture'){ensure(`content/${l}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu)));ensure(`content/${l}/cultures/${cu}/${se}/_index.md`,secIdx(l,se));path=`content/${l}/cultures/${cu}/${se}/${sg}.md`;front=fm({title,...base})}
+ const mk=(l,title)=>{let path,front;if(ty==='culture'){ensure(`content/${l}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu),'',{hide:false}));ensure(`content/${l}/cultures/${cu}/${se}/_index.md`,secIdx(l,se));path=`content/${l}/cultures/${cu}/${se}/${sg}.md`;front=fm({title,...base})}
   else if(ty==='episode'){path=`content/${l}/episodes/${sg}/index.md`;front=fm({title,date:today(),culture:cu,grade:g('gr'),sources:base.sources,reviewed:today()})}
   else{path=`content/${l}/${sg}/_index.md`;front=fm({title})}
   if(allFiles().includes(path))throw Error('already exists: '+path);setDraft(path,front+'\nWrite here.\n');return path};
  const first=mk(lg,g('ti'));if($('#st').checked){const ol=lg==='en'?'fa':'en';const stubTitle='TODO translate: '+g('ti');
-  if(ty==='culture'){ensure(`content/${ol}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu)));ensure(`content/${ol}/cultures/${cu}/${se}/_index.md`,secIdx(ol,se));
+  if(ty==='culture'){ensure(`content/${ol}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu),'',{hide:false}));ensure(`content/${ol}/cultures/${cu}/${se}/_index.md`,secIdx(ol,se));
    const sp=`content/${ol}/cultures/${cu}/${se}/${sg}.md`;if(!allFiles().includes(sp))setDraft(sp,fm({title:stubTitle,tagline:g('tg'),grade:'draft',sources:base.sources,reviewed:today()})+'\nTranslate this page.\n')}
   else if(ty==='episode'){const sp=`content/${ol}/episodes/${sg}/index.md`;if(!allFiles().includes(sp))setDraft(sp,fm({title:stubTitle,date:today(),culture:cu,grade:'draft',sources:base.sources,reviewed:today()})+'\nTranslate this page.\n')}
   else{const sp=`content/${ol}/${sg}/_index.md`;if(!allFiles().includes(sp))setDraft(sp,fm({title:stubTitle})+'\nTranslate this page.\n')}}
@@ -1377,7 +1420,7 @@ function wizNewSection(lang,cu){
  const langs=both?[lang,(lang==='en'?'fa':'en')]:[lang];
  let made=[];
  for(const l of langs){
-  ensure(`content/${l}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu)));
+  ensure(`content/${l}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu),'',{hide:false}));
   const path=`content/${l}/cultures/${cu}/${se}/_index.md`;
   if(allFiles().includes(path)){say(path+' already exists','warn');continue}
   setDraft(path,secIdx(l,se)+'\n');made.push(path);
@@ -1385,13 +1428,51 @@ function wizNewSection(lang,cu){
  if(!made.length){say('Section already exists','warn');return}
  view='content';render();openFile(made[0]);say('Section draft'+(made.length>1?'s':'')+' ready — Save to keep. Right-click the section to add a page.','warn');
 }
+function wizSaga(lang,cu){
+ const title=prompt('Saga title (parent long story)','');if(title===null)return;
+ const sg=slug(title);if(!sg||!/^[a-z0-9-]+$/.test(sg)){say('need a URL name from the title (a-z, dashes)','bad');return}
+ const both=confirm('Also create Farsi twin drafts?\n\nOK = both languages · Cancel = '+lang+' only');
+ const langs=both?[lang,(lang==='en'?'fa':'en')]:[lang];
+ let first='';
+ for(const l of langs){
+  ensure(`content/${l}/cultures/${cu}/_index.md`,cultIdx(cu,cap(cu),'',{hide:false}));
+  ensure(`content/${l}/cultures/${cu}/sagas/_index.md`,secIdx(l,'sagas'));
+  const parent=`content/${l}/cultures/${cu}/sagas/${sg}/_index.md`;
+  const chap=`content/${l}/cultures/${cu}/sagas/${sg}/01-opening.md`;
+  if(allFiles().includes(parent)){say(parent+' already exists','warn');continue}
+  const stub=l!==lang;
+  setDraft(parent,fm({title:stub?('TODO translate: '+title):title,tagline:'',grade:stub?'draft':'primary text',reviewed:today(),saga:true,wide:true,weight:1,sources:[]})+'\n'+(stub?'Translate this saga.\n':'Introduce the long story. Chapters appear below.\n'));
+  setDraft(chap,fm({title:stub?('TODO translate: Opening'):'Opening',tagline:'',grade:stub?'draft':'primary text',reviewed:today(),weight:1,sources:[]})+'\n'+(stub?'Translate this chapter.\n':'Write the first chapter.\n'));
+  if(!first)first=parent;
+ }
+ if(!first){say('Saga already exists','warn');return}
+ view='content';render();openFile(first);say('Saga + first chapter drafted — Save to keep','warn');
+}
+function wizSagaChapter(lang,cu,sagaSlug){
+ const title=prompt('Chapter title','');if(title===null)return;
+ const leaf=slug(title);if(!leaf||!/^[a-z0-9-]+$/.test(leaf)){say('need a URL name from the title','bad');return}
+ const re=new RegExp('^content/'+lang+'/cultures/'+cu+'/sagas/'+sagaSlug+'/(\\d+)-');
+ let max=0;allFiles().forEach(f=>{const m=f.match(re);if(m)max=Math.max(max,+m[1])});
+ const n=String(max+1).padStart(2,'0');
+ const both=confirm('Also draft the other language?\n\nOK = both · Cancel = '+lang+' only');
+ const langs=both?[lang,(lang==='en'?'fa':'en')]:[lang];
+ let first='';
+ for(const l of langs){
+  const path=`content/${l}/cultures/${cu}/sagas/${sagaSlug}/${n}-${leaf}.md`;
+  if(allFiles().includes(path)){say(path+' exists','warn');continue}
+  const stub=l!==lang;
+  setDraft(path,fm({title:stub?('TODO translate: '+title):title,tagline:'',grade:stub?'draft':'primary text',reviewed:today(),weight:max+1,sources:[],related:['/cultures/'+cu+'/sagas/'+sagaSlug+'/']})+'\n'+(stub?'Translate this chapter.\n':'Write this chapter.\n'));
+  if(!first)first=path;
+ }
+ if(!first)return;view='content';render();openFile(first);say('Chapter drafted — Save to keep','warn');
+}
 function wizCulture(){$('#main').innerHTML=`<h2>${t('new_cult_h')}</h2><p class="msg" style="margin:0">${t('new_cult_help')}</p><div class="two"><div><label>Key (a-z, e.g. egyptian)</label><input type="text" id="k"><label>English name</label><input type="text" id="n1"><label>Farsi name</label><input type="text" id="n2" dir="rtl"><label>Tagline (English)</label><input type="text" id="t1"><label>Tagline (Farsi)</label><input type="text" id="t2" dir="rtl"></div>
 <div><div class="sw"><div><label>Accent</label><input type="color" id="ac" value="#c9a45a"></div><div><label>Background</label><input type="color" id="bg" value="#15171a"></div></div><label>Background animation</label><select id="an"><option>fall</option><option>drift</option><option>rise</option><option>none</option></select><label>Top strip pattern</label><select id="pa"><option>none</option><option>meander</option><option>rosette</option><option>zigzag</option><option>waves</option></select>
 <label>Banner art</label><select id="bs"><option value="mountains">Mountains + moon</option><option value="waves">Waves</option><option value="">None</option></select></div></div><p><button class="pri" id="go">${t('create_draft')}</button><span id="wm" class="msg"></span></p>`;
  $('#go').onclick=()=>{try{const g=id=>$('#'+id).value.trim(),k=slug(g('k'));if(!k)throw Error('enter a key using a-z');const all=themes();if(all[k])throw Error('a theme named '+k+' already exists');
-  for(const [l,n,t] of [['en',g('n1')||cap(k),g('t1')],['fa',g('n2')||g('n1')||cap(k),g('t2')]]){setDraft(`content/${l}/cultures/${k}/_index.md`,cultIdx(k,n,t));for(const s of SECS)setDraft(`content/${l}/cultures/${k}/${s}/_index.md`,secIdx(l,s))}
+  for(const [l,n,tg] of [['en',g('n1')||cap(k),g('t1')],['fa',g('n2')||g('n1')||cap(k),g('t2')]]){setDraft(`content/${l}/cultures/${k}/_index.md`,cultIdx(k,n,tg,{hide:true}));for(const s of SECS)setDraft(`content/${l}/cultures/${k}/${s}/_index.md`,secIdx(l,s))}
   let banner='';if(g('bs')){banner=k+'-gen.svg';setDraft('static/img/'+banner,genBanner(g('bs'),g('bg'),g('ac')))}
-  all[k]={accent:g('ac'),bg:g('bg'),surface:mix(g('bg'),'#ffffff',.04),border:mix(g('bg'),'#ffffff',.13),text:'#cfd2d9',muted:'#8d929d',anim:g('an'),pattern:g('pa'),glyphs:'',banner};setJ('data/themes.json',all);cT=k;view='themes';render()}catch(e){$('#wm').textContent=e.message;$('#wm').className='msg bad'}}}
+  all[k]={accent:g('ac'),bg:g('bg'),surface:mix(g('bg'),'#ffffff',.04),border:mix(g('bg'),'#ffffff',.13),text:'#cfd2d9',muted:'#8d929d',anim:g('an'),pattern:g('pa'),glyphs:'',banner};setJ('data/themes.json',all);cT=k;view='themes';render();say('Culture drafted hidden — open the hub and publish when ready','warn')}catch(e){$('#wm').textContent=e.message;$('#wm').className='msg bad'}}}
 /* ===== editor ===== */
 const split=t=>{const m=t.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);return m?{fm:m[1],body:m[2]}:{fm:'',body:t}};
 const getK=(f,k)=>{const m=f.match(new RegExp('^'+k+':\\s*(.*)$','m'));if(!m)return'';let v=m[1].trim();if(v[0]==='"')try{v=JSON.parse(v)}catch(e){}return v};
@@ -1503,7 +1584,7 @@ function pickPage(opts,onPick){
   if(o.kind==='episodes')return !o.culture||o.culture===cuFilter;
   return o.culture===cuFilter&&o.kind!=='compare'&&o.kind!=='other';
  });
- const filters=[['all','All'],['characters','Characters'],['stories','Stories'],['history','History'],['traditions','Traditions'],['episodes','Episodes'],['compare','Compare'],['other','Other']];
+ const filters=[['all','All'],['characters','Characters'],['stories','Stories'],['history','History'],['sagas','Sagas'],['traditions','Traditions'],['episodes','Episodes'],['compare','Compare'],['other','Other']];
  const m=modal(opts.title||'Pick a page',
   `<div class="ppick-tools"><input type="search" id="ppq" placeholder="Search title or path…" autocomplete="off"></div>
    <div class="ppick-filters" id="ppf">${filters.map(([k,l])=>`<button type="button" data-f="${k}" class="${k===filter?'on':''}">${l}</button>`).join('')}</div>
@@ -1522,7 +1603,7 @@ function pickPage(opts,onPick){
   const needle=(q.value||'').toLowerCase().trim();
   hits=all.filter(o=>{
    if(filter && filter!=='all'){
-    if(filter==='other'){if(['characters','stories','history','traditions','episodes','compare'].includes(o.kind))return false}
+    if(filter==='other'){if(['characters','stories','history','sagas','traditions','episodes','compare'].includes(o.kind))return false}
     else if(o.kind!==filter)return false;
    }
    if(!needle)return true;
@@ -1568,8 +1649,13 @@ async function openFile(p){if(!VIEWS[view][3]){view='content';render()}cur=p;doc
  <div class="prop"><span class="prop__k">Evidence grade</span><div class="prop__v"><input type="text" id="mr" list="gl" placeholder="primary text…"><datalist id="gl"><option>primary text<option>later compilation<option>archaeology<option>modern scholarship<option>draft</datalist></div></div>
  <div class="prop"><span class="prop__k">Reviewed</span><div class="prop__v"><div class="row"><input type="text" id="mv" placeholder="YYYY-MM-DD"><button id="mn" type="button">Today</button></div></div></div>
  <div class="prop prop--check"><label><input type="checkbox" id="mw" style="width:auto"> Wide layout</label></div>
- <div class="prop prop--check"><label><input type="checkbox" id="mpub" style="width:auto" checked> ${isCultureIndex(p)?'Published culture (all sections, articles, episodes)':'Published on the site'}</label></div>
+ ${isCultureIndex(p)?`<div class="cultvis" role="group" aria-labelledby="cultvis-h">
+ <h3 id="cultvis-h" class="cultvis__h">Culture visibility</h3>
+ <p class="msg cultvis__lead">Hidden cultures do not appear in the built site (EN+FA cascade draft + matching episodes).</p>
+ <div class="prop prop--check"><label><input type="checkbox" id="mpub" style="width:auto" checked> <strong>Live on the site</strong> — uncheck to hide this whole culture from the start</label></div>
  <p class="azhint" id="mcultpub" hidden></p>
+ </div>`:`<div class="prop prop--check"><label><input type="checkbox" id="mpub" style="width:auto" checked> Published on the site</label></div>
+ <p class="azhint" id="mcultpub" hidden></p>`}
  <p class="azhint" id="maz" hidden>A–Z letter: <b>—</b> <span class="msg">(auto from title)</span></p></div>
  <div>${isEpisodeFile(p)?`<div class="prop"><span class="prop__k">Culture</span><div class="prop__v"><select id="mcu"><option value="">—</option>${cultures().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div></div>
  <div class="prop"><span class="prop__k">Episode audio</span><div class="prop__v"><div class="row"><select id="maud"><option value="">— no audio —</option></select>
@@ -1577,10 +1663,11 @@ async function openFile(p){if(!VIEWS[view][3]){view='content';render()}cur=p;doc
  <input type="file" id="faud" accept="audio/mpeg,audio/mp3,audio/*,.mp3,.ogg,.wav,.m4a" hidden>
  <div id="maudprev" class="msg"></div></div></div>
  <div class="prop"><span class="prop__k">YouTube</span><div class="prop__v"><input type="url" id="myt" placeholder="https://www.youtube.com/watch?v=…"></div></div>
- <div class="prop"><span class="prop__k">Spotify</span><div class="prop__v"><input type="url" id="msp" placeholder="https://open.spotify.com/episode/…"></div></div>`:`<div class="prop"><span class="prop__k">Card background</span><div class="prop__v"><div class="row"><select id="mcbgk"><option value="">Culture animation (default)</option><option value="static">Static image</option><option value="gif">Animated GIF</option></select></div>
+ <div class="prop"><span class="prop__k">Spotify</span><div class="prop__v"><input type="url" id="msp" placeholder="https://open.spotify.com/episode/…"></div></div>`:`<div class="prop"><span class="prop__k">Card window</span><div class="prop__v"><div class="row"><select id="mcbgk"><option value="">Sigil placeholder (default)</option><option value="static">Static image (4:5)</option><option value="gif">Animated GIF</option></select></div>
  <div class="row" id="mcbgrow"><select id="mcbg"><option value="">— choose file —</option></select>
   <button type="button" id="ucbg">Upload…</button><button type="button" id="xcbg">Clear</button></div>
- <input type="file" id="fcbg" hidden><div id="mcbgprev" class="msg"></div></div></div>`}
+ <input type="file" id="fcbg" hidden><div id="mcbgprev" class="msg"></div>
+ <p class="msg">Fills the card window only (arch / oval / cut-corner / barred / pill). Prefer 640×800. Site draws the notched frame + title.</p></div></div>`}
  ${isCultureLeaf(p)&&!isTraditionLeaf(p)?`<div class="prop"><span class="prop__k">Tradition</span><div class="prop__v"><select id="msub"><option value="">— none —</option>${traditionIds(cultureOf(p)||cultureKeyFromPath(p)||'').map(id=>`<option value="${esc(id)}">${esc(id)}</option>`).join('')}</select>
  <p class="msg">Add branches under <code>cultures/…/traditions/</code>.</p></div></div>`:''}
  <div class="prop prop--block"><span class="prop__k">Sources</span><div class="prop__v"><textarea id="ms" rows="2" placeholder="One citation per line"></textarea></div></div></div></div>
@@ -1677,8 +1764,8 @@ async function openFile(p){if(!VIEWS[view][3]){view='content';render()}cur=p;doc
   const paintAz=()=>{const el=$('#maz');if(!el)return;const show=isCultureLeaf(p);el.hidden=!show;if(show){const L=azLetter($('#mt').value||getK(FM.value,'title'));el.querySelector('b').textContent=L}};
   const paintCultHint=()=>{const el=$('#mcultpub');if(!el)return;
    if(isCultureIndex(p)){el.hidden=false;el.innerHTML=$('#mpub').checked
-    ?'<span class="ok">Culture is live.</span> <span class="msg">Uncheck to hide this culture, all its characters/stories/history, and its episodes (EN+FA) from the built site.</span>'
-    :'<span class="warn">Culture disabled.</span> <span class="msg">Cascade sets <code>draft</code> on every page under this culture (both languages) and matching episodes.</span>';return}
+    ?'<span class="ok">Live.</span> <span class="msg">Readers see this culture in home worlds, search, and hubs. Uncheck to hide characters, stories, history, sagas, traditions, and matching episodes (EN+FA).</span>'
+    :'<span class="warn">Hidden from the start.</span> <span class="msg">Cascade <code>draft</code> hides every page under this culture (both languages) and matching episodes until you publish again.</span>';return}
    const cu=cultureKeyFromPath(p);if(!cu){el.hidden=true;return}
    const idx=`content/${langOf}/cultures/${cu}/_index.md`;
    const raw=fmOf(idx)||'';const off=/^draft:\s*true\b/m.test(raw)||/^cascade:\s*\n(?:[ \t]+.*\n)*?[ \t]+draft:\s*true\b/m.test(raw+'\n');
@@ -1749,10 +1836,10 @@ async function openFile(p){if(!VIEWS[view][3]){view='content';render()}cur=p;doc
    if(el){el.hidden=true;el.classList.remove('show');el.innerHTML=''}};
   const cbgKindOf=(f,path)=>{const k=getK(f,'card_bg_kind');if(k==='gif'||k==='static')return k;return /\.gif$/i.test(path||'')?'gif':(path?'static':'')};
   const paintCbgPrev=()=>{const el=$('#mcbgprev');if(!el)return;const kind=$('#mcbgk').value,rel=$('#mcbg').value;
-   if(!kind){el.innerHTML='Using this culture’s animated particle field + motif.';return}
-   if(!rel){el.innerHTML='<span class="warn">Choose or upload a '+(kind==='gif'?'GIF':'static image')+'.</span>';return}
+   if(!kind){el.innerHTML='Empty window uses the kind sigil + night glow (no upload).';return}
+   if(!rel){el.innerHTML='<span class="warn">Choose or upload a '+(kind==='gif'?'GIF':'static image')+' for the card window.</span>';return}
    const src='/api/raw?path='+E('static/img/'+rel)+'&ws=1&t='+T+'&v='+Date.now();
-   el.innerHTML=`<span class="ok">${kind==='gif'?'Animated GIF':'Static image'}:</span> <code>${esc(rel)}</code><br><img src="${src}" alt="" style="margin-top:6px;max-width:100%;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--b);background:#000">`};
+   el.innerHTML=`<span class="ok">${kind==='gif'?'Animated GIF':'Window art'}:</span> <code>${esc(rel)}</code><br><img src="${src}" alt="" style="margin-top:6px;width:112px;height:140px;object-fit:cover;border-radius:10px 10px 4px 4px;border:1px solid var(--b);background:#000;display:block">`};
   const paintCbg=(forceKind)=>{const sel=$('#mcbg'),kindEl=$('#mcbgk'),row=$('#mcbgrow');if(!sel||!kindEl)return;
    const curPath=getK(FM.value,'card_bg');
    /* Prefer the UI choice (forceKind / current select) so picking GIF does not
@@ -1812,7 +1899,7 @@ async function openFile(p){if(!VIEWS[view][3]){view='content';render()}cur=p;doc
    const k=$('#mcbgk').value||(/\.(gif)$/i.test(f.name)?'gif':'static');
    if(k==='gif'&&!/\.gif$/i.test(f.name)){say('Animated GIF kind needs a .gif file','bad');return}
    if(k==='static'&&/\.gif$/i.test(f.name)){say('For a GIF, set kind to Animated GIF','bad');return}
-   try{$('#mcbgk').value=k;const ps=await uploadMedia([f]);const rel=ps[0].replace(/^static\/img\//,'');paintCbg(k);$('#mcbg').value=rel;sync();say('Card background ('+k+') set — Save to keep: '+rel,'warn')}catch(err){say(err.message,'bad')}};
+   try{$('#mcbgk').value=k;const ps=await uploadMedia([f]);const rel=ps[0].replace(/^static\/img\//,'');paintCbg(k);$('#mcbg').value=rel;sync();say('Card window art ('+k+') set — Save to keep: '+rel,'warn')}catch(err){say(err.message,'bad')}};
   FM.oninput=()=>{fill();mark()}}
  const wrap=(a,b)=>{const s=ta.selectionStart,e=ta.selectionEnd;ta.setRangeText(a+ta.value.slice(s,e)+b,s,e,'end');ta.focus();prev();mark()};
  const save=async()=>{try{setDraft(p,compose());if(drafts.has(p))await commit([p],'Edit '+p.replace('content/',''));else say('No changes to save')}catch(e){$('#em').textContent=e.message;$('#em').className='msg bad'}};
@@ -2210,9 +2297,24 @@ async function pDrafts(){const r=(await api('drafts')).items;
  $('#dsa').onclick=()=>commit([...drafts.keys()],'Save '+drafts.size+' drafts');$('#dda').onclick=()=>{if(confirm('Discard all temporary drafts?'))discardPaths([...drafts.keys()])};
  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openFile(b.dataset.o));document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>commit([b.dataset.s],'Save draft '+b.dataset.s));document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>discardPaths([b.dataset.x]))}
 /* ===== insert builders (slider, grid, infobox, figure, scroll-play, note) ===== */
-function modal(title,html,onOk,opts){opts=opts||{};document.querySelectorAll('.ovl').forEach(x=>x.remove());const o=document.createElement('div');o.className='ovl';o.innerHTML=`<div class="mdl${opts.wide?' wide':''}"><div class="mh"><b>${title}</b><button class="x">✕</button></div><div class="mb">${html}</div><div class="mf"><button class="cn">Cancel</button><button class="pri ok">${opts.ok||'Insert'}</button><span class="msg" id="mm"></span></div></div>`;document.body.append(o);
- const close=()=>o.remove();o.querySelector('.x').onclick=o.querySelector('.cn').onclick=close;o.onclick=e=>{if(e.target===o)close()};
- o.querySelector('.ok').onclick=()=>{try{onOk(o);close()}catch(e){const m=o.querySelector('#mm');m.textContent=e.message;m.className='msg bad'}};return o}
+function modal(title,html,onOk,opts){opts=opts||{};document.querySelectorAll('.ovl').forEach(x=>x.remove());
+ const prevFocus=document.activeElement;
+ const o=document.createElement('div');o.className='ovl';o.setAttribute('role','presentation');
+ const tid='mdl-title-'+Date.now();
+ o.innerHTML=`<div class="mdl${opts.wide?' wide':''}" role="dialog" aria-modal="true" aria-labelledby="${tid}" tabindex="-1"><div class="mh"><b id="${tid}">${title}</b><button type="button" class="x" aria-label="Close">✕</button></div><div class="mb">${html}</div><div class="mf"><button type="button" class="cn">Cancel</button><button type="button" class="pri ok">${opts.ok||'Insert'}</button><span class="msg" id="mm" role="status"></span></div></div>`;
+ document.body.append(o);
+ const dlg=o.querySelector('.mdl');
+ const focusables=()=>[...dlg.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+ const close=()=>{o.remove();document.removeEventListener('keydown',onKey,true);if(prevFocus&&prevFocus.focus)try{prevFocus.focus()}catch(e){}};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key!=='Tab')return;const list=focusables();if(!list.length)return;
+  const first=list[0],last=list[list.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}};
+ document.addEventListener('keydown',onKey,true);
+ o.querySelector('.x').onclick=o.querySelector('.cn').onclick=close;o.onclick=e=>{if(e.target===o)close()};
+ o.querySelector('.ok').onclick=()=>{try{onOk(o);close()}catch(e){const m=o.querySelector('#mm');m.textContent=e.message;m.className='msg bad'}};
+ setTimeout(()=>{const list=focusables();(list[0]||dlg).focus()},10);return o}
 const MEDIA_RE=/\.(png|jpe?g|gif|webp|svg|mp4|webm)$/i,isVid=f=>/\.(mp4|webm)$/i.test(f),relp=f=>f.replace(/^static\//,''),qv=s=>String(s).replace(/"/g,'\\"').replace(/\s*\n\s*/g,' ').trim();
 const mediaFiles=()=>allFiles().filter(f=>/^static\/(img|video)\//.test(f)&&MEDIA_RE.test(f));
 const thumb=f=>isVid(f)?'<div class="vt">🎞</div>':`<img src="/api/raw?path=${E(f)}&ws=1&t=${T}" alt="">`;
@@ -2577,40 +2679,71 @@ async function pPublish(){git=await api('git');const ch=(git.status||'').split('
  $('#rc').onclick=async()=>{if(!confirm('Create a new commit that reverses the last commit?'))return;const r=await api('revert',{method:'POST'});$('#co').textContent=r.output;$('#co').className=r.ok?'ok':'bad';await load()};
  $('#cp').onclick=async()=>{if(drafts.size){$('#co').textContent='Save or discard your unsaved changes first.';$('#co').className='bad';return}const pr=$('#md').value==='pr',b=$('#br').value;$('#co').textContent='Working…';$('#prl').innerHTML='';try{const r=await api('commit',{method:'POST',body:JSON.stringify({message:$('#cm').value,branch:b,push:$('#ps').checked,newBranch:pr})});$('#co').textContent=r.output;$('#co').className=r.ok?'ok':'bad';
   if(r.ok&&pr&&$('#ps').checked&&repo){const u=`${repo}/compare/${site().branch||'master'}...${b}?expand=1&title=${E($('#cm').value)}`;$('#prl').innerHTML=`<p><button class="pri" onclick="window.open('${u}')">Open pull request on GitHub ↗</button></p>`}await load()}catch(e){$('#co').textContent=e.message;$('#co').className='bad'}}}
-/* ===== art prompt generator (follows art-gen-ai.md) ===== */
+/* ===== art prompt generator (follows art-gen-ai.md + card window scaffold) ===== */
 const ART_CULT={
- base:{mood:'neutral steel night',motifs:'star / pearl, no culture seal',sky:'near-black to cool grey dusk'},
+ base:{mood:'neutral steel night',motifs:'star / pearl rings, constellation hairlines — no culture seal',sky:'near-black to cool grey dusk'},
  iranian:{mood:'ember gold, dusk violet→amber',motifs:'rosette, Derafsh geometry, Mehr disc, cypress, Simurgh line-work',sky:'violet night fading to amber horizon'},
- norse:{mood:'cold sea steel',motifs:'longship silhouette, aurora wash, fjord ridges, sparse stars',sky:'deep blue-black with faint aurora'},
- greek:{mood:'warm bronze',motifs:'meander strip, temple silhouette, olive / dark sea',sky:'warm dusk over dark sea'},
- mesopotamian:{mood:'lapis dusk',motifs:'zigzag / reed, cedar trunks, night blue-green',sky:'lapis night over cedar dark'},
- indian:{mood:'lotus dusk rose',motifs:'waves / mandala hint, temple silhouette',sky:'rose-tinted dusk, accent only as glow'}
+ egyptian:{mood:'warm sand dusk over darker Nile green',motifs:'solar disk / Aten rays, pyramid silhouette, lotus / reed fringe, winged disk cue',sky:'warm sand dusk (#d4b070 horizon) into deep brown night'},
+ norse:{mood:'cold sea steel + teal aurora',motifs:'longship silhouette, aurora wash, fjord ridges, sparse stars',sky:'deep blue-black with faint aurora'},
+ greek:{mood:'Aegean dusk / warm bronze horizon',motifs:'meander strip, temple / Olympus silhouette, olive, Olympian attribute cue',sky:'warm dusk over dark sea'},
+ mesopotamian:{mood:'lapis dusk + mud-brick clay',motifs:'ziggurat terrace, Ishtar star, twin rivers, cedar trunks',sky:'lapis night over cedar dark'},
+ indian:{mood:'lotus dusk rose / saffron glow',motifs:'lotus, Sudarshana cue, temple silhouette, diya spark',sky:'rose-tinted dusk, accent only as glow'},
+ chinese:{mood:'soft imperial gold on wine night',motifs:'ruyi cloud, bi disc, silk-fold cue, mountain gate',sky:'muted wine night with soft gold haze'},
+ japanese:{mood:'Hinomaru red on black night',motifs:'Fuji snow cap, torii, seigaiha wave hint',sky:'ink-black night, sparse stars'}
+};
+/* Card scaffold accent — matches themes.json for window/sigil slots */
+const PLATE_P={base:'#9aa3b5',iranian:'#e0a03a',mesopotamian:'#6f8fd6',egyptian:'#c9a66b',greek:'#c98a5a',indian:'#d9708f',chinese:'#c9a84e',japanese:'#bc002d',norse:'#7fa8c9'};
+const PLATE_KINDS={
+ character:{label:'Character — arch window',window:'arched window (rounded top, flat base)',compose:'centre a figure/attribute under the arch; leave night empty at the top'},
+ story:{label:'Story / saga — oval roundel',window:'perfect oval / roundel',compose:'keep the symbol inside a circular safe zone; no corner detail'},
+ tradition:{label:'Tradition — cut-corner panel',window:'panel with clipped corners',compose:'geometric seal or rite symbol; straight cuts, no soft blob'},
+ history:{label:'History — barred rectangle',window:'rectangle with double top/bottom bars',compose:'horizontal strata / tablet / scroll cue; leave room for bars'},
+ episode:{label:'Episode — tall pill',window:'tall stadium / pill shape',compose:'vertical emblem; avoid wide landscapes'}
 };
 const ART_FORMS={
- hero_banner:{label:'Culture / page hero banner',w:1200,h:300,ar:'4:1',arWords:'extreme wide landscape banner (four by one)',fmt:'SVG preferred (or PNG then trace)',max:'≲20 KB if SVG',gif:0,compose:'object-fit contain — centre-weighted; full scene must read uncropped',path:'static/img/<culture>-….svg → themes.json banner',recipe:'silhouette epic: sky + 2–3 ridge layers + one centred subject + soft accent glow'},
+ plate_window:{label:'✦ Card window art (scaffold)',w:640,h:800,ar:'4:5',arWords:'vertical four-by-five window',fmt:'PNG/WebP or SVG',max:'≲280 KB',gif:0,plate:1,compose:'fills the card WINDOW placeholder only — site draws notched card chrome + title; art must NOT include card borders, titles, or UI',path:'static/img/media/<slug>-plate.png|.svg',recipe:'Haoma night-manuscript window: dark ground matching culture night, soft accent glow, one centred mythic silhouette or seal, large negative space, serious atlas mood'},
+ plate_sigil:{label:'✦ Card window sigil (placeholder)',w:100,h:100,ar:'1:1',arWords:'square sigil tile',fmt:'SVG (stroke only, transparent)',max:'tiny',gif:0,plate:1,sigil:1,compose:'single continuous stroke in viewBox 0 0 100 100; stroke culture accent; no fills; centred placeholder for the window',path:'inline SVG path for .card__sigil OR static/img/media/<slug>-sigil.svg',recipe:'one-stroke literary seal — attribute of the entry (raven, bolt, lotus…); sparse; never sticker-cute'},
+ hero_banner:{label:'Culture / page hero banner',w:1200,h:300,ar:'4:1',arWords:'extreme wide landscape banner (four by one)',fmt:'SVG preferred (or PNG then trace)',max:'≲20 KB if SVG',gif:0,compose:'object-fit cover/contain — centre-weighted; full scene must read',path:'static/img/<culture>-….svg → themes.json banner',recipe:'silhouette epic: sky + 2–3 ridge layers + one centred subject + soft accent glow'},
  home_cine:{label:'Home cinema slide',w:1200,h:300,ar:'4:1',arWords:'extreme wide landscape (four by one)',fmt:'SVG preferred',max:'≲20 KB if SVG',gif:0,compose:'same as hero banner',path:'same file as culture banner',recipe:'same as hero banner'},
- article_card:{label:'Article card background',w:800,h:450,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'PNG/WebP or GIF',max:'static ≲350 KB; GIF ≲1.5 MB',gif:1,compose:'object-fit cover in ~150–200px band — keep subject in centre 70% safe zone',path:'static/img/media/<slug>-card.png|.gif + card_bg / card_bg_kind',recipe:'character or scene key art, large night negative space, 1–2 attributes'},
- category_card:{label:'Category card background',w:800,h:450,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'PNG/WebP or GIF',max:'static ≲350 KB; GIF ≲1.5 MB',gif:1,compose:'taller portal band ~148px — wide landscape read',path:'static/img/media/<slug>-card.png|.gif on section _index.md',recipe:'symbolic place/section mood, not a single portrait face'},
- card_gif:{label:'Card animated GIF loop',w:800,h:450,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'GIF (6–12 fps)',max:'≲1.5 MB',gif:1,forceGif:1,compose:'seamless calm loop; subject almost still',path:'card_bg_kind: gif',recipe:'embers / shimmer / slow parallax — never action fight cycles'},
+ article_card:{label:'Legacy list-card media (16:9)',w:800,h:450,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'PNG/WebP or GIF',max:'static ≲350 KB; GIF ≲1.5 MB',gif:1,compose:'legacy card_bg cover band — prefer plate_window for new work',path:'static/img/media/<slug>-card.png|.gif + card_bg / card_bg_kind',recipe:'character or scene key art, large night negative space, 1–2 attributes'},
+ category_card:{label:'Legacy category card (16:9)',w:800,h:450,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'PNG/WebP or GIF',max:'static ≲350 KB; GIF ≲1.5 MB',gif:1,compose:'legacy portal band — prefer plate_window',path:'static/img/media/<slug>-card.png|.gif on section _index.md',recipe:'symbolic place/section mood, not a single portrait face'},
+ card_gif:{label:'Legacy card GIF loop',w:800,h:450,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'GIF (6–12 fps)',max:'≲1.5 MB',gif:1,forceGif:1,compose:'seamless calm loop; subject almost still',path:'card_bg_kind: gif',recipe:'embers / shimmer / slow parallax — never action fight cycles'},
  scene_plate:{label:'In-article scene / slider still',w:960,h:540,ar:'16:9',arWords:'widescreen sixteen-by-nine',fmt:'SVG or PNG/WebP',max:'raster ≲400 KB',gif:0,compose:'story first; tiny figures for scale OK',path:'static/img/media/<slug>.svg|.png',recipe:'layered environment + mist; face optional and secondary'},
  char_poster:{label:'Character poster',w:1080,h:1350,ar:'4:5',arWords:'vertical portrait four-by-five',fmt:'PNG/WebP',max:'≲600 KB',gif:0,compose:'head+shoulders or full figure with large night around them',path:'static/img/media/<slug>-poster.png',recipe:'three-quarter or profile silhouette; not photoreal'},
  char_square:{label:'Character square',w:1024,h:1024,ar:'1:1',arWords:'square',fmt:'PNG/WebP',max:'≲500 KB',gif:0,compose:'centred emblematic figure',path:'static/img/media/<slug>-sq.png',recipe:'same as poster, square crop'},
  og_share:{label:'OG / share image',w:1200,h:630,ar:'1.91:1',arWords:'landscape share card about 1.91:1',fmt:'PNG',max:'≲500 KB',gif:0,compose:'readable at small social size; little fine detail',path:'static/img/brand/ or media/',recipe:'bold silhouette + accent; avoid tiny text'},
  podcast_cover:{label:'Podcast cover',w:3000,h:3000,ar:'1:1',arWords:'square',fmt:'JPG from SVG',max:'<512 KB',gif:0,compose:'brand gold on night — see AI.md §8a',path:'static/img/brand/',recipe:'Haoma brand chrome, not culture page art'},
- atlas_seal:{label:'Atlas / card motif seal',w:320,h:320,ar:'1:1',arWords:'square seal',fmt:'SVG (white strokes, transparent)',max:'tiny',gif:0,compose:'mask-friendly geometric line art',path:'static/img/atlas/<culture>-motifs.svg',recipe:'literary seal — sparse, regal, not sticker-cute'}
+ atlas_seal:{label:'Atlas / motif seal',w:320,h:320,ar:'1:1',arWords:'square seal',fmt:'SVG (white strokes, transparent)',max:'tiny',gif:0,compose:'mask-friendly geometric line art',path:'static/img/atlas/<culture>-motifs.svg',recipe:'literary seal — sparse, regal, not sticker-cute'}
 };
-const ART_NEG='cartoon, chibi, anime, disney, marvel, photoreal face, stock photo, neon, white background, watermark, logo, UI chrome, readable text letters, cute smile, glossy 3d render, purple SaaS gradient, oversaturated, busy collage, googly eyes, children\'s book';
+const ART_NEG='cartoon, chibi, anime, disney, marvel, photoreal face, stock photo, neon, white background, watermark, logo, UI chrome, readable text letters, card border chrome in the art, title text in the art, cute smile, glossy 3d render, purple SaaS gradient, oversaturated, busy collage, googly eyes, children\'s book, fake tarot deck chrome';
+const ART_HOUSE='Haoma night-manuscript style: antique engraved silhouette storytelling, dark serious myth atlas mood, copper-plate clarity, one culture accent glow — NOT cartoon, NOT photoreal celebrity, NOT bright fantasy splash. For card slots: draw ONLY the window contents (shape is a site scaffold); do not invent card borders or titles.';
 let artRefs=[]; // {name,file,url,path?}
-function artCultMeta(k){const t=themes()[k]||themes().base||{},h=ART_CULT[k]||ART_CULT.base;return{key:k,accent:t.accent||'#9aa3b5',bg:t.bg||'#14161a',surface:t.surface||'#1c1f25',border:t.border||'#2a2e36',anim:t.anim||'fall',pattern:t.pattern||'none',...h}}
+function artCultMeta(k){const t=themes()[k]||themes().base||{},h=ART_CULT[k]||ART_CULT.base;return{key:k,accent:t.accent||'#9aa3b5',bg:t.bg||'#14161a',surface:t.surface||'#1c1f25',border:t.border||'#2a2e36',anim:t.anim||'fall',pattern:t.pattern||'none',plate:PLATE_P[k]||PLATE_P.base,...h}}
 function buildArtPrompt(o){
  const f=ART_FORMS[o.form],c=artCultMeta(o.culture),idea=(o.idea||'').trim()||'a serious mythic scene for this culture';
  const kind=f.forceGif?'gif':(o.kind||'static');
  const isGif=kind==='gif';
  const agent=o.agent||'claude';
  const refs=artRefs.slice();
- const palette=`night sky near ${c.bg}, surfaces around ${c.surface}, borders ${c.border}, ONE accent glow ${c.accent} (${c.mood})`;
- const house='Haoma night-manuscript style: antique engraved silhouette storytelling, dark serious myth atlas mood, copper-plate clarity, slow ember light — NOT cartoon, NOT photoreal celebrity, NOT bright fantasy splash art.';
- const bans='Empty dark night canvas (no white background). No logos, watermarks, UI, or title text in the image. Gold only as thin lines/rays if needed — never gold-filled creatures. Faces as silhouette or simplified planes.';
+ const isPlate=!!f.plate;
+ const pk=PLATE_KINDS[o.plateKind]||PLATE_KINDS.character;
+ const ink=isPlate?(c.plate||c.accent):c.accent;
+ const palette=isPlate
+  ?`dark night ground near ${c.bg}, soft accent glow ${ink} only (${c.mood}), large negative space — no foil golds, no parchment UI palette`
+  :`night sky near ${c.bg}, surfaces around ${c.surface}, borders ${c.border}, ONE accent glow ${c.accent} (${c.mood})`;
+ const house=ART_HOUSE;
+ const bans=isPlate
+  ?`Window/sigil only — do NOT draw: notched card frame, title text, grade seal, culture name, UI, logos, watermarks. Empty dark night (no white canvas). Accent ${ink} for glow/strokes only — never accent-filled bodies. Faces as silhouette or simplified planes.`
+  :'Empty dark night canvas (no white background). No logos, watermarks, UI, or title text in the image. Gold/accent only as thin lines/rays if needed — never gold-filled creatures. Faces as silhouette or simplified planes.';
+ const plateBlock=isPlate?[
+   `## Card scaffold (site-owned chrome)`,
+   `- Entry kind: ${pk.label}`,
+   `- Window shape the art must fit: ${pk.window}`,
+   `- Window compose: ${pk.compose}`,
+   `- Culture accent: ${ink}`,
+   `- Site already draws: notched card outline, title, subtitle, grade — you only fill the window placeholder`,
+   f.sigil?`- Deliver as one-stroke SVG path: fill none, stroke ${ink}, stroke-width 2, round caps, viewBox 0 0 100 100`:'- Subject reads as an engraved seal in the window; large night negative space; readable at ~180px wide'
+ ].join('\n'):'';
  const tech=`Exact output: ${f.w}×${f.h} px (${f.ar} — ${f.arWords}). Format: ${isGif?'animated GIF, 6–12 fps, seamless calm loop, limited palette':f.fmt}. File budget: ${f.max}. Composition: ${f.compose}. Save path hint: ${f.path}.`;
  const motion=isGif?`Motion: slow seamless loop (embers, shimmer, aurora, gentle flag/particle) — subject almost still; loop 2s+; no strobe.`:`Motion: still image`+(f.fmt.toLowerCase().includes('svg')?`; if delivering SVG banner later, CSS @keyframes only (6–30s), with prefers-reduced-motion:reduce`:``)+`.`;
  const recipe=`Recipe: ${f.recipe}. Culture motifs to hint (not stamp crowded): ${c.motifs}. Sky: ${c.sky}.`;
@@ -2620,15 +2753,15 @@ function buildArtPrompt(o){
  }
  let prompt='',howto='';
  if(agent==='gemini'){
-  // Google: narrative scene, positive framing, aspect words, camera language; refs named
   prompt=[
    refs.length?refBlock.trim():'',
    `Create a single image for the Haoma open myth site.`,
-   `Purpose: ${f.label} asset that must look correct when placed in a ${f.arWords} frame.`,
+   `Purpose: ${f.label} — ${isPlate?'art that fills ONLY the card window placeholder (HTML draws the notched card + title)':'asset that must look correct when placed in a '+f.arWords+' frame'}.`,
+   isPlate?`Window kind: ${pk.label}. Shape: ${pk.window}. ${pk.compose}`:'',
    `Scene (describe, do not keyword-dump): In a ${c.sky}, a ${house} depiction of: ${idea}.`,
    `Build the picture as ${recipe}`,
-   `Lighting: soft radial accent glow in ${c.accent} only; deep dusk elsewhere; sparse tiny stars if any.`,
-   `Camera / framing: wide establishing view for landscape slots, or centred vertical subject for posters; keep the main symbol in the middle safe zone; ${f.compose}.`,
+   `Lighting: soft accent glow in ${ink} only; deep dusk elsewhere; sparse tiny stars if any.`,
+   `Camera / framing: ${f.compose}.`,
    `Colour story: ${palette}.`,
    bans,
    tech,
@@ -2636,22 +2769,21 @@ function buildArtPrompt(o){
    `Deliver exactly one image at ${f.w}×${f.h} (${f.ar}). Preserve this aspect ratio.`,
    isGif?`If the tool outputs video, convert to a short looping GIF under ${f.max}.`:''
   ].filter(Boolean).join('\n\n');
-  howto='Gemini / Imagen: paste as one narrative prompt (not comma tags). Attach reference files in order Ref 1…N. If aspect drifts, add a blank '+f.ar+' canvas as the last reference or restate “Do not change the '+f.ar+' aspect ratio.” Prefer positive wording (empty night sky) over long “no …” lists — bans are already phrased that way above.';
+  howto='Gemini / Imagen: paste as one narrative prompt (not comma tags). Attach reference files in order Ref 1…N. For card window slots, only the window contents — no card frame or title. Prefer positive wording (empty dark night) over long “no …” lists.';
  }else if(agent==='midjourney'){
   prompt=[
-   `Haoma myth ${f.label}, ${idea}, ${house}`,
-   `${c.key} culture, accent ${c.accent}, ${c.mood}, ${c.motifs}`,
-   `dark night sky ${c.bg}, silhouette layers, soft glow, centre-weighted`,
+   `Haoma ${isPlate?'card window':'myth'} ${f.label}, ${idea}, ${house}`,
+   `${c.key} culture, accent ${ink}, ${c.mood}, ${c.motifs}`,
+   isPlate?`${pk.window}, dark night ground, soft accent glow, no card border, no title text`:`dark night sky ${c.bg}, silhouette layers, soft glow, centre-weighted`,
    `${f.w}x${f.h}, ${recipe}`,
    isGif?'subtle looping motion still-friendly keyframe':'still',
    refs.length?`style reference attached (${refs.map(r=>r.name).join(', ')})`:'',
-   `--ar ${f.ar==='1.91:1'?'1.91:1':f.ar} --stylize 80 --v 6`
+   `--ar ${f.ar==='1.91:1'?'1.91:1':f.ar} --stylize ${isPlate?'55':'80'} --v 6`
   ].filter(Boolean).join(', ');
-  howto='Midjourney: paste in Discord/web. Drop style refs with the prompt. Adjust --stylize down if it ignores the dark palette.';
+  howto='Midjourney: paste in Discord/web. Drop style refs with the prompt. For card windows keep --stylize moderate so it does not invent fake deck chrome.';
  }else{
-  // Claude / ChatGPT-as-director / generic — structured brief matching art-gen-ai.md (user's strong results)
   prompt=[
-   `# Haoma art brief (follow art-gen-ai.md)`,
+   `# Haoma art brief (follow art-gen-ai.md`+(isPlate?' § card window scaffold':'')+`)`,
    ``,
    refs.length?`## References\n${refBlock}`:'',
    `## Slot`,
@@ -2662,9 +2794,11 @@ function buildArtPrompt(o){
    `- Site crop: ${f.compose}`,
    `- Suggested path: ${f.path}`,
    ``,
+   plateBlock,
+   plateBlock?'':'',
    `## Culture`,
    `- Key: ${c.key}`,
-   `- Accent: ${c.accent}`,
+   `- Culture accent: ${ink}`,
    `- Palette: ${palette}`,
    `- Mood: ${c.mood}`,
    `- Motifs: ${c.motifs}`,
@@ -2687,16 +2821,17 @@ function buildArtPrompt(o){
    ``,
    `## Checklist before accept`,
    `- [ ] Exact aspect ${f.ar} at ${f.w}×${f.h}`,
-   `- [ ] Accent is ${c.accent} only (no random neon)`,
+   `- [ ] Accent is ${ink} only (no random neon)`,
    `- [ ] Dark night mood, centre-weighted subject`,
-   `- [ ] No text/logo/watermark in frame`,
+   `- [ ] No text/logo/watermark`+(isPlate?' / no card frame chrome':'')+` in frame`,
+   isPlate?(f.sigil?'- [ ] One-stroke only; transparent; stroke = culture accent':'- [ ] Reads as a seal inside '+pk.window):'',
    isGif?'- [ ] Calm seamless loop, subject nearly still':'- [ ] Readable when shrunk to card/hero height'
   ].filter(Boolean).join('\n');
   howto=agent==='claude'
-   ?'Claude (+ image tool or hand-off): this structured brief matches art-gen-ai.md — keep the checklist. Attach references and say “Ref 1 = style lock.” If Claude only writes prompts, ask it to emit a single Gemini-ready narrative next.'
+   ?'Claude (+ image tool or hand-off): this structured brief matches art-gen-ai.md'+(isPlate?' and the card window scaffold':'')+' — keep the checklist. Attach references and say “Ref 1 = style lock.” For sigils, ask Claude to emit an SVG <path d="…"> in viewBox 0 0 100 100.'
    :'Generic: paste the brief into your image agent. For keyword models, also copy the Midjourney line from regenerating with agent=Midjourney.';
  }
- return{prompt,howto,neg:ART_NEG,spec:`${f.label} · ${c.key} · ${f.w}×${f.h} (${f.ar}) · ${isGif?'GIF':'static'} · accent ${c.accent}`,kind:isGif?'gif':'static',form:f,cult:c};
+ return{prompt,howto,neg:ART_NEG,spec:`${f.label}${isPlate?' · '+pk.label:''} · ${c.key} · ${f.w}×${f.h} (${f.ar}) · ${isGif?'GIF':'static'} · ink ${ink}`,kind:isGif?'gif':'static',form:f,cult:c,ink};
 }
 /* ===== prompt generator hub (Art + Translation) ===== */
 let promptTab='art'; // art | translate
@@ -2777,15 +2912,18 @@ function pPrompts(){
 function mountArtPromptPane(root){
  const cults=Object.keys(themes());
  artRefs=[];
- root.innerHTML=`<div class="ap-tip"><b>Beginner path:</b> pick the slot → culture → static or GIF → describe what you want → optional reference images → <b>Generate</b> → copy into your agent.<br>
- Claude + this brief usually stays on-style; Gemini needs the <b>Gemini</b> agent mode (narrative + aspect words). Always attach Haoma refs when you have them.</div>
+ root.innerHTML=`<div class="ap-tip"><b>Beginner path:</b> for list cards pick a <b>✦ Card window</b> slot → culture → <b>window shape</b> (arch / oval / cut-corner / barred / pill) → describe the subject → optional refs → <b>Generate</b>. The site keeps the notched card scaffold + title; prompts only fill the <b>window placeholder</b> or a <b>sigil</b>. Heroes/scenes use classic slots. Claude is recommended; Gemini needs <b>Gemini</b> mode.</div>
  <div class="card pad">
   <div class="two">
    <div>
     <label>Art form (slot)</label>
-    <select id="ap_form">${Object.entries(ART_FORMS).map(([k,v])=>`<option value="${k}">${esc(v.label)} — ${v.w}×${v.h} (${v.ar})</option>`).join('')}</select>
+    <select id="ap_form">${Object.entries(ART_FORMS).map(([k,v])=>`<option value="${k}"${k==='plate_window'?' selected':''}>${esc(v.label)} — ${v.w}×${v.h} (${v.ar})</option>`).join('')}</select>
     <label>Culture</label>
     <select id="ap_cult">${cults.map(k=>`<option value="${k}">${k==='base'?'base (general)':k}</option>`).join('')}</select>
+    <div id="ap_plate_wrap">
+     <label>Window shape</label>
+     <select id="ap_plate">${Object.entries(PLATE_KINDS).map(([k,v])=>`<option value="${k}">${esc(v.label)}</option>`).join('')}</select>
+    </div>
     <label>Medium</label>
     <select id="ap_kind"><option value="static">Static image</option><option value="gif">Animated GIF</option></select>
     <label>Target agent</label>
@@ -2798,7 +2936,7 @@ function mountArtPromptPane(root){
    </div>
    <div>
     <label>What do you want to generate?</label>
-    <textarea id="ap_idea" rows="8" placeholder="Example: Mehr (Mithra) as a watchful silhouette before a glowing sun-disc, sparse stars, Iranian dusk — for an article card"></textarea>
+    <textarea id="ap_idea" rows="8" placeholder="Example (card window): Odin as a one-eye profile silhouette, spear and ravens as thin accent strokes on dark night — for a character arch window"></textarea>
     <label>Reference images <span class="msg">(style lock — optional)</span></label>
     <div class="row"><button type="button" id="ap_addref">Attach…</button><button type="button" id="ap_saveref" title="Upload into static/img/media/">Save into project</button><button type="button" id="ap_clearref">Clear</button></div>
     <input type="file" id="ap_reffile" accept="image/*,.svg" multiple hidden>
@@ -2824,23 +2962,30 @@ function mountArtPromptPane(root){
   const gifOk=!!f.gif;$('#ap_kind').disabled=!gifOk||!!f.forceGif;
   if(f.forceGif)$('#ap_kind').value='gif';
   else if(!gifOk)$('#ap_kind').value='static';
-  $('#ap_meta').innerHTML=`<span class="ap-sw" style="background:${c.accent}"></span><b>${esc(c.key)}</b> accent <code>${esc(c.accent)}</code> · ${f.w}×${f.h} · ${f.ar} · ${f.fmt}${gifOk?' · GIF allowed':''}<br>${esc(f.compose)}`;
+  const plateOn=!!f.plate;$('#ap_plate_wrap').hidden=!plateOn;
+  const ink=plateOn?(c.plate||c.accent):c.accent;
+  const pk=PLATE_KINDS[$('#ap_plate').value]||PLATE_KINDS.character;
+  $('#ap_meta').innerHTML=`<span class="ap-sw" style="background:${ink}"></span><b>${esc(c.key)}</b> accent <code>${esc(ink)}</code> · ${f.w}×${f.h} · ${f.ar} · ${f.fmt}${gifOk?' · GIF allowed':''}${plateOn?' · '+esc(pk.window):''}<br>${esc(f.compose)}`;
+  $('#ap_idea').placeholder=plateOn
+   ?(f.sigil?'Example (sigil): single-stroke raven and spear for Odin — viewBox 0 0 100 100, accent stroke only'
+     :'Example (card window): Odin as a one-eye profile silhouette, spear and ravens as thin accent strokes on dark night — for a character arch window')
+   :'Example: Mehr (Mithra) as a watchful silhouette before a glowing sun-disc, sparse stars, Iranian dusk — for a hero banner';
  };
  const paintRefs=()=>{
   $('#ap_refbox').innerHTML=artRefs.map((r,i)=>`<div class="ri" title="${esc(r.name)}"><img src="${r.url}" alt=""><button type="button" data-x="${i}">×</button></div>`).join('');
   $('#ap_refbox').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(artRefs[+b.dataset.x].url);artRefs.splice(+b.dataset.x,1);paintRefs()});
  };
  paintMeta();
- ['ap_form','ap_cult'].forEach(id=>$('#'+id).onchange=paintMeta);
+ ['ap_form','ap_cult','ap_plate'].forEach(id=>$('#'+id).onchange=paintMeta);
  $('#ap_addref').onclick=()=>$('#ap_reffile').click();
  $('#ap_reffile').onchange=e=>{[...e.target.files||[]].forEach(file=>{if(artRefs.length>=6)return;artRefs.push({name:file.name,file,url:URL.createObjectURL(file)});});e.target.value='';paintRefs()};
  $('#ap_clearref').onclick=()=>{artRefs.forEach(r=>URL.revokeObjectURL(r.url));artRefs=[];paintRefs()};
  $('#ap_saveref').onclick=async()=>{if(!artRefs.length){say('Attach references first','warn');return}
   try{const ps=await uploadMedia(artRefs.map(r=>r.file));artRefs.forEach((r,i)=>{r.path=ps[i]});say('Saved '+ps.length+' ref(s) under static/img/media/ (unsaved drafts)','warn')}catch(err){say(err.message,'bad')}};
  $('#ap_go').onclick=()=>{
-  last=buildArtPrompt({form:$('#ap_form').value,culture:$('#ap_cult').value,kind:$('#ap_kind').value,agent:$('#ap_agent').value,idea:$('#ap_idea').value});
+  last=buildArtPrompt({form:$('#ap_form').value,culture:$('#ap_cult').value,kind:$('#ap_kind').value,agent:$('#ap_agent').value,idea:$('#ap_idea').value,plateKind:$('#ap_plate').value});
   $('#ap_outwrap').hidden=false;$('#ap_spec').textContent=last.spec;
-  $('#ap_swatch').innerHTML=`<span class="ap-sw" style="background:${last.cult.accent}"></span>${esc(last.cult.accent)}`;
+  $('#ap_swatch').innerHTML=`<span class="ap-sw" style="background:${last.ink||last.cult.accent}"></span>${esc(last.ink||last.cult.accent)}`;
   $('#ap_prompt').textContent=last.prompt;$('#ap_howto').textContent=last.howto;$('#ap_neg').textContent=last.neg;
   ['ap_copy','ap_copyall','ap_dl'].forEach(id=>$('#'+id).disabled=false);
   $('#ap_msg').textContent='Ready — copy into '+$('#ap_agent').selectedOptions[0].text;$('#ap_msg').className='msg ok';

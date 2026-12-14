@@ -23,11 +23,17 @@
 {{- if and .Params.culture (not .Params.sec) -}}
 {{ partial "stories.html" (dict "culture" .Params.culture) }}
 {{- end -}}
-{{- if eq .Params.sec "traditions" -}}
+{{- if and (eq .Params.sec "sagas") .Params.saga -}}
+{{/* Saga parent: intro already in .Content; list chapters */}}
+{{ partial "saga-toc.html" . }}
+{{- else if eq .Params.sec "traditions" -}}
 <ul class="cards">{{ range .Pages }}{{ partial "card.html" . }}{{ end }}</ul>
+{{- else if eq .Params.sec "sagas" -}}
+<ul class="cards">{{ range .Pages }}{{ if .Params.saga }}{{ partial "card.html" . }}{{ end }}{{ end }}</ul>
 {{- else -}}
-<ul class="cards">{{ range .Pages }}{{ if not (in .RelPermalink "/traditions/") }}{{ partial "card.html" . }}{{ end }}{{ end }}</ul>
+<ul class="cards">{{ range .Pages }}{{ if and (not (in .RelPermalink "/traditions/")) (not (and (eq .Params.sec "sagas") (not .Params.saga) (not .IsSection))) }}{{ partial "card.html" . }}{{ end }}{{ end }}</ul>
 {{- end -}}
+
 {{- if and .Params.culture (not .Params.sec) -}}
 {{ partial "recommendations.html" . }}
 {{- end -}}

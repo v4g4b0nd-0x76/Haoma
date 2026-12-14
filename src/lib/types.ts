@@ -4,6 +4,8 @@ export type PageKind =
   | 'culture-index'
   | 'culture-hub'
   | 'section'
+  | 'saga'
+  | 'chapter'
   | 'article'
   | 'episodes-index'
   | 'episode'
@@ -45,6 +47,10 @@ export interface Frontmatter {
   spotify?: string;
   draft?: boolean;
   dropcap?: boolean;
+  /** Long-story parent under cultures/.../sagas/<slug>/ */
+  saga?: boolean;
+  /** Optional explicit chapter path order on a saga parent. */
+  chapters?: string[];
 }
 
 export interface Page {

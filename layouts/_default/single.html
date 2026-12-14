@@ -19,10 +19,13 @@
 {{ partial "ha-player.html" (dict "src" .) }}
 {{ end }}{{ end }}
 {{- end -}}
+{{ partial "saga-nav.html" . }}
 {{ .Content }}
+{{ partial "saga-nav.html" . }}
 {{ partial "subculture-members.html" . }}
 {{ partial "library-links.html" . }}
 {{ partial "related.html" . }}
+
 {{- if or .Params.culture (eq .Section "episodes") -}}
 {{ partial "recommendations.html" . }}
 {{- end -}}

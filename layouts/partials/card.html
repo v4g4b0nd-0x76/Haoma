@@ -1,53 +1,80 @@
-{{- /* Typed cards: culture · category · subculture · article · episode (+ media). */ -}}
+{{- /* Card scaffold: notched shape + kind window (sigil or card_bg media). */ -}}
 {{- $cult := .Params.culture | default "base" -}}
 {{- $sec := .Params.sec | default "" -}}
-{{- $kind := "art" -}}
-{{- if and .IsSection .Params.culture (not $sec) -}}
-  {{- $kind = "culture" -}}
-{{- else if .IsSection -}}
-  {{- $kind = "cat" -}}
-{{- else if eq $sec "traditions" -}}
-  {{- $kind = "sub" -}}
-{{- else if eq .Section "episodes" -}}
-  {{- $kind = "ep" -}}
+{{- $kind := "character" -}}
+{{- if eq .Section "episodes" }}{{ $kind = "episode" -}}
+{{- else if eq $sec "characters" }}{{ $kind = "character" -}}
+{{- else if or (eq $sec "stories") (eq $sec "sagas") .Params.saga }}{{ $kind = "story" -}}
+{{- else if eq $sec "traditions" }}{{ $kind = "tradition" -}}
+{{- else if eq $sec "history" }}{{ $kind = "history" -}}
+{{- else if and .IsSection .Params.culture (not $sec) }}{{ $kind = "tradition" -}}
 {{- end -}}
-{{- $bg := .Params.card_bg -}}
-{{- $bgKind := .Params.card_bg_kind | default "" -}}
-{{- if and $bg (not $bgKind) }}{{ $bgKind = cond (strings.HasSuffix (lower $bg) ".gif") "gif" "static" }}{{ end -}}
-{{- $isGif := and $bg (eq $bgKind "gif") -}}
-{{- $tkeys := slice -}}{{ range (.Params.themes | default slice) }}{{ $tkeys = $tkeys | append (. | urlize) }}{{ end -}}
-{{- $label := i18n "cardArt" -}}
-{{- if eq $kind "culture" }}{{ $label = i18n "cardCulture" -}}
-{{- else if eq $kind "cat" }}{{ $label = i18n "cardCat" -}}
-{{- else if eq $kind "sub" }}{{ $label = i18n "cardSub" -}}
-{{- else if eq $kind "ep" }}{{ $label = i18n "cardEpisode" -}}
-{{- else if eq $sec "traditions" }}{{ $label = i18n "cardSub" -}}
+
+{{- $seal := "seal--draft" -}}
+{{- $grade := .Params.grade | default "" -}}
+{{- $gl := lower $grade -}}
+{{- if or (eq $gl "primary text") (eq $gl "primary") }}{{ $seal = "seal--primary" -}}
+{{- else if or (eq $gl "later compilation") (eq $gl "later") (eq $gl "archaeology") }}{{ $seal = "seal--later" -}}
+{{- else if or (eq $gl "modern scholarship") (eq $gl "scholarship") (eq $gl "guide") }}{{ $seal = "seal--modern" -}}
 {{- end -}}
-<li class="card card--{{ $kind }}{{ if $bg }} card--media{{ end }}{{ if $isGif }} card--gif{{ end }}" data-culture="{{ $cult }}" data-kind="{{ $kind }}"{{ if $tkeys }} data-themes="{{ delimit $tkeys " " }}"{{ end }}>
-<a class="art{{ if not $bg }} art--fall{{ end }}" href="{{ .RelPermalink }}" tabindex="-1" aria-hidden="true">
-{{- if $bg -}}
-{{- $src := printf "img/%s" $bg | relURL -}}
-{{- if $isGif -}}
-<img data-gif="{{ $src }}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+{{- $sealText := cond (ne $grade "") $grade (i18n "gradeDraft") -}}
+{{- if or (eq $gl "primary text") (eq $gl "primary") }}{{ $sealText = i18n "gradePrimary" -}}
+{{- else if or (eq $gl "later compilation") (eq $gl "later") }}{{ $sealText = i18n "gradeLater" -}}
+{{- else if eq $gl "archaeology" }}{{ $sealText = i18n "gradeArchaeology" -}}
+{{- else if or (eq $gl "modern scholarship") (eq $gl "scholarship") }}{{ $sealText = i18n "gradeScholarship" -}}
+{{- else if eq $gl "guide" }}{{ $sealText = i18n "gradeGuide" -}}
+{{- else if eq $gl "draft" }}{{ $sealText = i18n "gradeDraft" -}}
+{{- end -}}
+
+{{- $cultName := $cult | title -}}
+{{- if eq $cult "iranian" }}{{ $cultName = cond (eq site.Language.Lang "fa") "ایرانی" "Iranian" -}}
+{{- else if eq $cult "mesopotamian" }}{{ $cultName = cond (eq site.Language.Lang "fa") "میان‌رودان" "Mesopotamian" -}}
+{{- else if eq $cult "egyptian" }}{{ $cultName = cond (eq site.Language.Lang "fa") "مصری" "Egyptian" -}}
+{{- else if eq $cult "greek" }}{{ $cultName = cond (eq site.Language.Lang "fa") "یونانی" "Greek" -}}
+{{- else if eq $cult "indian" }}{{ $cultName = cond (eq site.Language.Lang "fa") "هندی" "Indian" -}}
+{{- else if eq $cult "chinese" }}{{ $cultName = cond (eq site.Language.Lang "fa") "چینی" "Chinese" -}}
+{{- else if eq $cult "japanese" }}{{ $cultName = cond (eq site.Language.Lang "fa") "ژاپنی" "Japanese" -}}
+{{- else if eq $cult "norse" }}{{ $cultName = cond (eq site.Language.Lang "fa") "نوردیک" "Norse" -}}
+{{- end -}}
+
+{{- $sub := "" -}}
+{{- with .Params.tagline }}{{ $sub = . | truncate 90 }}{{ else }}{{ $sub = .Summary | plainify | truncate 90 }}{{ end -}}
+
+{{- $sigil := "M50 18c-10 0-18 9-18 20 0 8 4 14 10 18L32 82h36L58 56c6-4 10-10 10-18 0-11-8-20-18-20z" -}}
+{{- if eq $kind "story" }}{{ $sigil = "M22 50c0-16 12-28 28-28s28 12 28 28-12 28-28 28c-6 0-12-2-16-5M38 42h24M38 50h18M38 58h20" -}}
+{{- else if eq $kind "tradition" }}{{ $sigil = "M50 14L86 50 50 86 14 50Z M50 32L68 50 50 68 32 50Z" -}}
+{{- else if eq $kind "history" }}{{ $sigil = "M22 28h56M22 50h56M22 72h56M28 22v56M72 22v56" -}}
+{{- else if eq $kind "episode" }}{{ $sigil = "M32 22v56l42-28z M78 28v44" -}}
+{{- end -}}
+
+{{- $cardBg := .Params.card_bg | default "" -}}
+{{- $mediaSrc := "" -}}
+{{- if $cardBg }}{{ $mediaSrc = printf "img/%s" $cardBg | relURL }}{{ end -}}
+
+{{- $canSave := or (not .IsSection) (eq .Section "episodes") .Params.saga -}}
+<li>
+<a class="card" data-culture="{{ $cult }}" data-kind="{{ $kind }}" href="{{ .RelPermalink }}">
+<span class="card__face">
+<span class="card__rule" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+{{- if $mediaSrc -}}
+<span class="card__window card__window--art" aria-hidden="true">
+<img class="card__media" src="{{ $mediaSrc }}" alt="" loading="lazy" decoding="async">
+</span>
 {{- else -}}
-<img src="{{ $src }}" alt="" loading="lazy">
+<span class="card__window" aria-hidden="true">
+<svg class="card__sigil" viewBox="0 0 100 100"><path d="{{ $sigil }}"></path></svg>
+</span>
 {{- end -}}
+<span class="card__title">{{ .Title }}</span>
+<span class="card__sub">{{ with $sub }}{{ . }}{{ else }}&nbsp;{{ end }}</span>
+<span class="card__foot">
+<i class="seal {{ $seal }}" aria-hidden="true"></i>
+<span class="card__seal-text">{{ $sealText }}</span>
+<span class="card__culture">{{ $cultName }}</span>
+</span>
+{{- if $canSave -}}
+<button type="button" class="card__save" data-save data-save-path="{{ .RelPermalink }}" data-save-title="{{ .Title }}" data-save-culture="{{ $cult }}" data-save-kind="{{ $kind }}" title="{{ i18n "readingSave" }}" aria-label="{{ i18n "readingSave" }}" aria-pressed="false">{{ partial "icon-scribe.html" }}</button>
 {{- end -}}
-<span class="art-fall" aria-hidden="true"{{ if $bg }} hidden{{ end }}></span>
-<span class="art-lattice" aria-hidden="true"></span>
-<span class="art-seal" aria-hidden="true"></span>
-{{- if and (eq $kind "ep") $bg -}}<span class="art-play" aria-hidden="true"></span>{{- end -}}
+</span>
 </a>
-<div class="body">
-<div class="card-top">
-<span class="card-kind">{{ $label }}</span>
-{{- with .Params.grade -}}<span class="card-grade">{{ partial "grade.html" . }}</span>{{- end -}}
-{{- if or (eq $kind "art") (eq $kind "ep") -}}
-<button type="button" class="card-save" data-save data-save-path="{{ .RelPermalink }}" data-save-title="{{ .Title }}" data-save-culture="{{ $cult }}" data-save-kind="{{ $kind }}" title="{{ i18n "readingSave" }}" aria-label="{{ i18n "readingSave" }}" aria-pressed="false">{{ partial "icon-scribe.html" }}</button>
-{{- end -}}
-</div>
-<h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-<p>{{ with .Params.tagline }}{{ . | truncate 90 }}{{ else }}{{ .Summary | plainify | truncate 90 }}{{ end }}</p>
-<span class="card-go" aria-hidden="true"></span>
-</div>
 </li>

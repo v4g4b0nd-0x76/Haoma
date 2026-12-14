@@ -23,10 +23,26 @@ const isCultureIndex = page.kind === 'culture-index';
 
 const sections = page.children.filter((child) => child.kind === 'section');
 const traditions = isHub ? sections.find((child) => child.sec === 'traditions') : undefined;
+const isSagaParent = page.kind === 'saga' || Boolean(page.frontmatter.saga);
+const isSagasSection = page.kind === 'section' && page.sec === 'sagas';
 const portals =
   isHub && !isCultureIndex
     ? sections.filter((child) => child.sec !== 'traditions')
-    : page.children;
+    : isSagasSection
+      ? page.children.filter((child) => child.kind === 'saga' || child.frontmatter.saga)
+      : isSagaParent
+        ? []
+        : page.children;
+const sagaChapters = isSagaParent
+  ? [...page.children]
+      .filter((child) => child.kind === 'chapter' || child.kind === 'article')
+      .sort((a, b) => {
+        const aw = a.frontmatter.weight ?? 999;
+        const bw = b.frontmatter.weight ?? 999;
+        if (aw !== bw) return aw - bw;
+        return a.title.localeCompare(b.title);
+      })
+  : [];
 ---
 
 <BaseLayout lang={page.lang} title={page.title} culture={page.culture} page={page}>
@@ -50,7 +66,7 @@ const portals =
           <h2>{t(page.lang, 'traditions')}</h2>
           <p class="trad-hub__lead">{t(page.lang, 'traditionsLead')}</p>
           <ul class="cards">
-            {traditions.children.map((child) => <Card page={child} />)}
+            {traditions.children.map((child, i) => <Card page={child} index={i} />)}
           </ul>
         </section>
       )}
@@ -59,9 +75,32 @@ const portals =
 
       {isHub && page.culture && <StoryRail lang={page.lang} culture={page.culture} />}
 
-      <ul class="cards">
-        {portals.map((child) => <Card page={child} />)}
-      </ul>
+      {isSagaParent && sagaChapters.length > 0 && (
+        <section class="saga-toc" aria-labelledby="saga-toc-h">
+          <h2 id="saga-toc-h">{t(page.lang, 'sagaChapters')}</h2>
+          <ol class="saga-toc__list">
+            {sagaChapters.map((child, i) => (
+              <li class="saga-toc__item">
+                <a href={`/${page.lang}${child.route}`}>
+                  <span class="saga-toc__n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span class="saga-toc__title">{child.title}</span>
+                  {child.frontmatter.tagline && (
+                    <span class="saga-toc__tag">{child.frontmatter.tagline}</span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {!isSagaParent && (
+        <ul class="cards">
+          {portals.map((child, i) => <Card page={child} index={i} />)}
+        </ul>
+      )}
 
       {isHub && page.culture && <Recommendations page={page} />}
     </article>

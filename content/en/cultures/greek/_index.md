@@ -1,17 +1,22 @@
 ---
 title: Greek
-weight: 3
+weight: 4
 culture: greek
-quote: ""
-quoteSource: ""
-tagline: Olympus, heroes and fate
+quote: "Sing, Muse, of Demeter, the lady of the golden sword and glorious fruits."
+quoteSource: "Homeric Hymn to Demeter (paraphrase)"
+tagline: Olympus, heroes, and the rites that bind earth to sky
 atlas_path:
   - /cultures/greek/characters/zeus/
   - /cultures/greek/characters/athena/
+  - /cultures/greek/characters/demeter/
+  - /cultures/greek/stories/hymn-to-demeter/
+  - /cultures/greek/sagas/homeric-hymn-demeter/
+  - /cultures/greek/history/sources-of-greek-myth/
 cascade:
   culture: greek
+wide: true
 ---
-Greek myth is known from Homer, Hesiod and the tragedians.
+Greek myth is known above all from Homer, Hesiod, the Homeric Hymns, and the tragedians — and from cult practice and vase painting that often tell the same stories in a different grammar. Olympian “household” and chthonic “earth / underworld” aspects are useful modern labels; ancient worship mixed them by place and rite rather than a rigid dualism.
 
 {{< map id="map-aegean" src="img/maps/aegean.svg" caption="The Aegean — Olympus, Troy and the wine-dark sea." >}}
 region points="19.6,35.0 23.6,34.2 27.7,35.0 31.3,38.9 34.6,44.5 37.0,52.4 37.8,60.3 36.2,68.2 33.0,73.7 28.9,71.3 25.7,65.8 22.4,58.7 19.2,52.4 18.4,44.5 18.4,38.1" label="Greece" note="Mountain and island: Olympus, Delphi, Athens." href="/cultures/greek/" color="gold" /
@@ -23,5 +28,6 @@ pin x="30.7%" y="45.1%" label="Olympus" note="Mount Olympus — home of the twel
 pin x="46.6%" y="46.2%" label="Troy" note="Troy (Hisarlik) — the ten-year war of the Iliad." color="blood" /
 pin x="31.2%" y="58.5%" label="Delphi" note="Delphi — the oracle of Apollo, at the navel of the world." color="teal" /
 pin x="36.4%" y="62.7%" label="Athens" note="Athens — city of Athena, where Theseus was king." /
+pin x="33.5%" y="64.0%" label="Eleusis" note="Eleusis — sanctuary of Demeter and the Mysteries." color="silver" /
 pin x="42.3%" y="85.0%" label="Knossos" note="Knossos — the Cretan palace of the Minotaur's labyrinth." color="silver" /
 {{< /map >}}

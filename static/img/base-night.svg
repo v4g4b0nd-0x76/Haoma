@@ -1,24 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice"><!-- Base: keep steel pearl rings; add soft far ridge + pearl glow for depth. --><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice"><!-- Dense night atlas: starfield, faint milky band, steel pearl rings, layered ridges. --><style>
 .r1{animation:spin 120s linear infinite;transform-box:fill-box;transform-origin:center}
 .r2{animation:spin 80s linear infinite reverse;transform-box:fill-box;transform-origin:center}
 @keyframes spin{to{transform:rotate(360deg)}}
-.st{animation:tw 5s ease-in-out infinite alternate}.s2{animation-delay:-2.5s}
-@keyframes tw{to{opacity:.15}}
-.gl{animation:pl 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes pl{to{opacity:.45;transform:scale(1.06)}}
+.st{animation:tw 5s ease-in-out infinite alternate}.s2{animation-delay:-1.8s}.s3{animation-delay:-3.4s}
+@keyframes tw{to{opacity:.2}}
+.gl{animation:pl 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes pl{to{opacity:.55;transform:scale(1.08)}}
+.band{animation:bd 14s ease-in-out infinite alternate}@keyframes bd{to{opacity:.22}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1115"/><stop offset="1" stop-color="#232833"/></linearGradient>
-<radialGradient id="pearl"><stop offset="0" stop-color="#c8d0dc"/><stop offset="1" stop-color="#c8d0dc" stop-opacity="0"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07090e"/><stop offset=".45" stop-color="#12161f"/><stop offset="1" stop-color="#1c222e"/></linearGradient>
+<linearGradient id="milk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3b5" stop-opacity="0"/><stop offset=".5" stop-color="#c8d0dc" stop-opacity=".35"/><stop offset="1" stop-color="#9aa3b5" stop-opacity="0"/></linearGradient>
+<radialGradient id="pearl"><stop offset="0" stop-color="#d8e0ec"/><stop offset=".55" stop-color="#9aa3b5" stop-opacity=".35"/><stop offset="1" stop-color="#9aa3b5" stop-opacity="0"/></radialGradient>
+<radialGradient id="haze"><stop offset="0" stop-color="#6a7388" stop-opacity=".28"/><stop offset="1" stop-color="#6a7388" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="1200" height="300" fill="url(#g)"/>
-<circle class="gl" cx="600" cy="145" r="100" fill="url(#pearl)" opacity=".18"/>
-<g stroke="#9aa3b5" stroke-opacity=".25" fill="none">
-<path d="M0 220H1200M0 250H1200" stroke-dasharray="2 8"/>
-<g class="r1"><circle cx="600" cy="150" r="130"/><circle cx="600" cy="150" r="100" stroke-dasharray="4 10"/></g>
-<g class="r2"><circle cx="600" cy="150" r="70"/><path d="M600 60V240M510 150H690"/></g>
+<!-- milky band -->
+<path class="band" d="M-40 40C180 10 320 90 520 55S880 20 1240 70L1240 130C900 80 700 140 500 105S160 70 -40 100Z" fill="url(#milk)" opacity=".18"/>
+<ellipse cx="600" cy="90" rx="420" ry="36" fill="url(#haze)" opacity=".55"/>
+<!-- dense starfield -->
+<g fill="#e8ecf4" opacity=".92">
+  <circle class="st" cx="40" cy="28" r="1.1"/><circle class="st s2" cx="95" cy="62" r=".8"/><circle class="st s3" cx="140" cy="22" r="1.3"/>
+  <circle class="st" cx="190" cy="78" r=".9"/><circle class="st s2" cx="230" cy="36" r="1.2"/><circle class="st s3" cx="280" cy="95" r=".7"/>
+  <circle class="st" cx="320" cy="48" r="1.4"/><circle class="st s2" cx="370" cy="18" r=".8"/><circle class="st s3" cx="410" cy="72" r="1.1"/>
+  <circle class="st" cx="460" cy="34" r=".9"/><circle class="st s2" cx="500" cy="88" r="1.2"/><circle class="st s3" cx="540" cy="20" r=".7"/>
+  <circle class="st" cx="580" cy="55" r="1.3"/><circle class="st s2" cx="640" cy="28" r=".9"/><circle class="st s3" cx="680" cy="78" r="1.1"/>
+  <circle class="st" cx="720" cy="42" r=".8"/><circle class="st s2" cx="770" cy="16" r="1.4"/><circle class="st s3" cx="820" cy="68" r=".9"/>
+  <circle class="st" cx="870" cy="32" r="1.2"/><circle class="st s2" cx="920" cy="90" r=".7"/><circle class="st s3" cx="970" cy="48" r="1.1"/>
+  <circle class="st" cx="1020" cy="24" r=".9"/><circle class="st s2" cx="1070" cy="70" r="1.3"/><circle class="st s3" cx="1120" cy="38" r=".8"/>
+  <circle class="st" cx="1160" cy="82" r="1"/><circle class="st s2" cx="60" cy="110" r=".8"/><circle class="st s3" cx="160" cy="120" r="1"/>
+  <circle class="st" cx="260" cy="130" r=".7"/><circle class="st s2" cx="360" cy="115" r=".9"/><circle class="st s3" cx="450" cy="125" r=".8"/>
+  <circle class="st" cx="750" cy="118" r="1"/><circle class="st s2" cx="860" cy="130" r=".7"/><circle class="st s3" cx="980" cy="115" r=".9"/>
+  <circle class="st" cx="1100" cy="125" r=".8"/><circle class="st s2" cx="30" cy="150" r=".6"/><circle class="st s3" cx="1180" cy="55" r="1.1"/>
 </g>
-<g fill="#c9ccd3"><circle class="st" cx="180" cy="70" r="1.6"/><circle class="st s2" cx="320" cy="140" r="1.3"/><circle class="st" cx="470" cy="50" r="1.5"/><circle class="st s2" cx="760" cy="60" r="1.4"/><circle class="st" cx="900" cy="150" r="1.6"/><circle class="st s2" cx="1040" cy="80" r="1.3"/></g>
-<path d="M180 70L320 140L470 50L600 150L760 60L900 150L1040 80" stroke="#9aa3b5" stroke-opacity=".2" fill="none"/>
-<path d="M0 258Q120 248 240 255Q400 242 560 252Q720 244 880 254Q1040 246 1200 252V300H0Z" fill="#151820" opacity=".9"/>
+<!-- constellation lines -->
+<g stroke="#c8d0dc" stroke-opacity=".38" fill="none" stroke-width="1.15">
+  <path d="M140 22L230 36L320 48L410 72L500 88L580 55L640 28L720 42L770 16"/>
+  <path d="M870 32L970 48L1070 70L1160 82"/>
+  <path d="M95 62L190 78L280 95L360 115"/>
+  <path d="M820 68L920 90L1020 24"/>
+</g>
+<!-- pearl core + rings -->
+<circle class="gl" cx="600" cy="138" r="120" fill="url(#pearl)" opacity=".42"/>
+<g stroke="#d0d8e6" stroke-opacity=".55" fill="none" stroke-width="1.35">
+  <g class="r1"><circle cx="600" cy="145" r="128"/><circle cx="600" cy="145" r="102" stroke-dasharray="5 11" stroke-opacity=".6"/></g>
+  <g class="r2"><circle cx="600" cy="145" r="74"/><path d="M600 55V235M505 145H695" stroke-opacity=".45"/></g>
+</g>
+<circle cx="600" cy="145" r="9" fill="#e8ecf4" opacity=".72"/>
+<circle cx="600" cy="145" r="20" fill="none" stroke="#d8e0ec" stroke-opacity=".5" stroke-width="1.2"/>
+<!-- horizon ticks -->
+<g stroke="#9aa3b5" stroke-opacity=".18" fill="none" stroke-dasharray="2 10">
+  <path d="M0 205H1200"/><path d="M0 228H1200"/>
+</g>
+<!-- layered ridges -->
+<path d="M0 218Q160 198 320 212T640 204T960 214T1200 208V300H0Z" fill="#141820" opacity=".95"/>
+<path d="M0 238Q200 222 400 236T800 228T1200 240V300H0Z" fill="#10141c"/>
+<path d="M0 255Q140 246 280 254Q460 240 640 252Q820 242 1000 254Q1100 248 1200 252V300H0Z" fill="#0c0e14"/>
+<!-- ridge rim highlight -->
+<path d="M0 218Q160 198 320 212T640 204T960 214T1200 208" fill="none" stroke="#9aa3b5" stroke-opacity=".2" stroke-width="1"/>
 </svg>

@@ -71,11 +71,21 @@ Never edit `public/`, `resources/`, `tools/.preview/`, `tools/.drafts/`, `tools/
 
 ## 3. Content model
 ### 3.1 Culture pages
-Path: `content/<lang>/cultures/<culture>/<section>/<slug>.md`. Sections used by the home page tabs: `characters`, `stories`, `history`. Optional section **`traditions`**: sub-cultures / religious branches inside a culture (e.g. Iranian → Zoroastrian, Mehr, Mithraism, Manichaean). Other sections are allowed and appear in the sidebar.
+Path: `content/<lang>/cultures/<culture>/<section>/<slug>.md`. Sections used by the home page tabs: `characters`, `stories`, `history`, **`sagas`**, `traditions`. Optional section **`traditions`**: sub-cultures / religious branches inside a culture (e.g. Iranian → Zoroastrian, Mehr, Mithraism, Manichaean). Other sections are allowed and appear in the sidebar.
 
-`_index.md` of a culture MUST contain both `culture: <key>` and `cascade: {culture: <key>}`; each section `_index.md` MUST contain `cascade: {sec: <section>}`. Without them the theme and the home page tabs break. Unpublishing a culture in the editor sets `draft: true` on the culture index and `cascade.draft: true` (EN+FA) so every section and leaf under it disappears from the built site, and drafts matching episodes.
+`_index.md` of a culture MUST contain both `culture: <key>` and `cascade: {culture: <key>}`; each section `_index.md` MUST contain `cascade: {sec: <section>}`. Without them the theme and the home page tabs break. Unpublishing a culture in the editor sets `draft: true` on the culture index and `cascade.draft: true` (EN+FA) so every section and leaf under it disappears from the built site, and drafts matching episodes. New cultures created in the editor start **hidden** until published.
 
 **Sub-cultures (traditions):** create `cultures/<culture>/traditions/_index.md` plus one page per branch (`traditions/<id>.md`). Tag character/story/history leaves with `subculture: <id>` (same as the tradition filename). The culture hub lists traditions first; each tradition page auto-lists tagged leaves.
+
+**Long stories (sagas):** nested under `cultures/<culture>/sagas/`. Distinct from podcast `/episodes/`.
+
+```text
+sagas/_index.md                         # cascade: { sec: sagas }
+sagas/<slug>/_index.md                  # parent: saga: true (+ optional chapters: [paths])
+sagas/<slug>/01-chapter.md              # chapter leaves (weight for order)
+```
+
+Parent pages set `saga: true` and list chapters via `.Pages` (or optional `chapters:` path list). Chapters inherit `sec: sagas`; the reading UI shows prev/next and “Back to saga”. Home **Sagas** tab lists parents only. Link podcasts with `related:`, never nest A/V show notes under sagas.
 
 ```yaml
 ---

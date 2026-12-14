@@ -24,6 +24,32 @@
   other = "Sub-cultures and religious branches inside this world."
 [traditionsIn]
   other = "In this tradition"
+[sagas]
+  other = "Sagas"
+[sagaChapters]
+  other = "Chapters"
+[sagaNav]
+  other = "Saga chapters"
+[sagaBack]
+  other = "Back to saga"
+[sagaProgress]
+  other = "Chapter {{ .n }} of {{ .total }}"
+[cardSaga]
+  other = "Saga"
+[homeSagas]
+  other = "Open a saga"
+[homeSagasLead]
+  other = "Long myths told chapter by chapter — start at the beginning and walk the path."
+[worldsFilter]
+  other = "Worlds to show"
+[worldsFilterOpen]
+  other = "Choose which cultures appear on the home page"
+[worldsFilterApply]
+  other = "Save worlds"
+[worldsFilterClose]
+  other = "Close"
+[worldsFilterHint]
+  other = "Hidden worlds stay reachable by link; this only filters the home page."
 [choose]
   other = "Choose your world"
 [worldPrev]

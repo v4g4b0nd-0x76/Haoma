@@ -4,6 +4,8 @@ tagline: خرد، پیشه و دفاع از شهر
 grade: متن اصلی
 reviewed: 2026-10-18
 pronounce: "آتنا"
+card_bg: "media/greek-meander-seal.svg"
+subculture: olympian-cult
 themes:
   - wisdom
   - craft

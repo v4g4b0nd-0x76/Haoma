@@ -4,6 +4,8 @@ tagline: "Wisdom, craft and the defence of the city"
 grade: "primary text"
 reviewed: 2026-10-18
 pronounce: "a-THEE-na"
+card_bg: "media/greek-meander-seal.svg"
+subculture: olympian-cult
 themes:
   - wisdom
   - craft

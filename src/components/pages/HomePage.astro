@@ -28,7 +28,9 @@ const logo = readFileSync(join(process.cwd(), 'static', 'img', 'brand', logoFile
   .replace(/url\(#hg\)/g, 'url(#hgx)')
   .replace('viewBox="0 0 271 170"', 'viewBox="0 0 301 170"');
 
-const baseBanner = asset(`img/${themeFor('base').banner}`);
+const bannerVer = 'night-dense-2';
+const withBannerVer = (src: string) => (src ? `${src}?v=${bannerVer}` : '');
+const baseBanner = withBannerVer(asset(`img/${themeFor('base').banner}`));
 const culturesHref = localRoute(lang, 'cultures/');
 
 const slides = worlds.map((culture) => {
@@ -36,7 +38,7 @@ const slides = worlds.map((culture) => {
   return {
     title: culture.title,
     culture: culture.culture ?? '',
-    banner: theme.banner ? asset(`img/${theme.banner}`) : '',
+    banner: theme.banner ? withBannerVer(asset(`img/${theme.banner}`)) : '',
     quote: culture.frontmatter.quote ?? '',
     quoteSource: culture.frontmatter.quoteSource ?? '',
     tagline: culture.frontmatter.tagline ?? '',
@@ -78,6 +80,7 @@ const tabs = [
           <span class="sr">{lang === 'fa' ? 'هوم' : 'Haoma'}</span>
           <Fragment set:html={logo} />
         </h1>
+        <p class="sub">{t(lang, 'tagline')}</p>
       </div>
       <div class="cine-bot">
         <p class="quote" aria-live="polite"></p>
@@ -192,7 +195,7 @@ const tabs = [
     {tabs.map((tab, i) => (
       <div id={tab.id} class="tabpanel" hidden={i !== 0}>
         <ul class="cards">
-          {bySection(tab.sec).map((entry) => <Card page={entry} />)}
+          {bySection(tab.sec).map((entry, i) => <Card page={entry} index={i} />)}
         </ul>
         <p class="msg home-empty" data-home-empty hidden>{t(lang, 'homeEmptyCulture')}</p>
       </div>
@@ -207,7 +210,7 @@ const tabs = [
     </div>
     <div id="m-ep" class="tabpanel">
       <ul class="cards">
-        {allEpisodes.map((entry) => <Card page={entry} />)}
+        {allEpisodes.map((entry, i) => <Card page={entry} index={i} />)}
       </ul>
       <p class="msg home-empty" data-home-empty hidden>{t(lang, 'homeEmptyCulture')}</p>
     </div>

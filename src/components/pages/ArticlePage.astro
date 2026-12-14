@@ -33,7 +33,34 @@ const index = getContent();
 const blocks = parseBlocks(page.body, lang);
 const toc = extractToc(page.body);
 const isEpisode = page.kind === 'episode';
-const isLeaf = page.kind === 'article' || isEpisode;
+const isChapter = page.kind === 'chapter' || (page.sec === 'sagas' && !page.frontmatter.saga);
+const isLeaf = page.kind === 'article' || page.kind === 'chapter' || isEpisode;
+
+const sagaParent = isChapter ? index.byLangId[lang].get(page.id.split('/').slice(0, -1).join('/')) : undefined;
+const sagaChapters = sagaParent
+  ? [...(sagaParent.children ?? [])]
+      .filter((child) => child.kind === 'chapter' || child.kind === 'article')
+      .sort((a, b) => {
+        const aw = a.frontmatter.weight ?? 999;
+        const bw = b.frontmatter.weight ?? 999;
+        if (aw !== bw) return aw - bw;
+        return a.title.localeCompare(b.title);
+      })
+  : [];
+const chapterIdx = sagaChapters.findIndex((child) => child.id === page.id);
+const prevChapter = chapterIdx > 0 ? sagaChapters[chapterIdx - 1] : null;
+const nextChapter =
+  chapterIdx >= 0 && chapterIdx < sagaChapters.length - 1 ? sagaChapters[chapterIdx + 1] : null;
+const sagaProgressLabel =
+  chapterIdx >= 0
+    ? t(lang, 'sagaProgress')
+        .replace('{{ .n }}', String(chapterIdx + 1))
+        .replace('{{ .total }}', String(sagaChapters.length))
+    : '';
+
+function chapterHref(entry: (typeof sagaChapters)[number]) {
+  return `/${lang}${entry.route}`;
+}
 
 const audio = fm.audio
   ? /^https?:/.test(fm.audio) || existsSync(join(process.cwd(), 'static', fm.audio))
@@ -80,13 +107,59 @@ const showRecommendations = Boolean(page.culture) || isEpisode;
 
       {isEpisode ? <EpStage page={page} /> : audio ? <HaPlayer src={audio} lang={lang} /> : null}
 
+      {sagaParent && (
+        <nav class="saga-nav" aria-label={t(lang, 'sagaNav')}>
+          <a class="saga-nav__back" href={`/${lang}${sagaParent.route}`}>
+            {t(lang, 'sagaBack')}
+          </a>
+          {sagaProgressLabel && <p class="saga-nav__progress">{sagaProgressLabel}</p>}
+          <div class="saga-nav__steps">
+            {prevChapter ? (
+              <a class="saga-nav__prev" href={chapterHref(prevChapter)} rel="prev">
+                <span aria-hidden="true">‹</span> {prevChapter.title}
+              </a>
+            ) : (
+              <span class="saga-nav__prev is-disabled" aria-hidden="true" />
+            )}
+            {nextChapter && (
+              <a class="saga-nav__next" href={chapterHref(nextChapter)} rel="next">
+                {nextChapter.title} <span aria-hidden="true">›</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+
       <ArticleBody blocks={blocks} lang={lang} />
+
+      {sagaParent && (
+        <nav class="saga-nav" aria-label={t(lang, 'sagaNav')}>
+          <a class="saga-nav__back" href={`/${lang}${sagaParent.route}`}>
+            {t(lang, 'sagaBack')}
+          </a>
+          {sagaProgressLabel && <p class="saga-nav__progress">{sagaProgressLabel}</p>}
+          <div class="saga-nav__steps">
+            {prevChapter ? (
+              <a class="saga-nav__prev" href={chapterHref(prevChapter)} rel="prev">
+                <span aria-hidden="true">‹</span> {prevChapter.title}
+              </a>
+            ) : (
+              <span class="saga-nav__prev is-disabled" aria-hidden="true" />
+            )}
+            {nextChapter && (
+              <a class="saga-nav__next" href={chapterHref(nextChapter)} rel="next">
+                {nextChapter.title} <span aria-hidden="true">›</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
 
       {members.length > 0 && (
         <section class="subcult-members">
           <h2>{t(lang, 'traditionsIn')}</h2>
           <ul class="cards">
-            {members.map((entry) => <Card page={entry} />)}
+            {members.map((entry, i) => <Card page={entry} index={i} />)}
           </ul>
         </section>
       )}

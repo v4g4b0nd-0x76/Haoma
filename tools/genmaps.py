@@ -16,7 +16,7 @@ a halo, a ladder border with degree ticks, ribbon title, compass rose, scale bar
 the water and engraved monsters ("here be dragons"). Art lives in tools/mapart.py.
 
 Outputs, per map: <name>.svg (English) and <name>-fa.svg (Farsi):
-    world  middle-east  persia  india  aegean  scandinavia  japan  china
+    world  middle-east  persia  india  aegean  egypt  scandinavia  japan  china
 Pin positions are percentages of the map box and are printed at the end; they do not change
 when the art changes. Set COSINE_ASPECT = False to keep the old (stretched) proportions.
 """
@@ -211,6 +211,24 @@ MAPS = {
                    ("minotaur", 25.6, 35.4, 1.0, 0, "MINOTAUR"), ("dragon", 29.8, 36.9, 1.0, 1, "CHIMERA")],
         ships=[("trireme", 25.2, 37.6, .75, 0), ("trireme", 27.4, 39.4, .65, 1), ("trireme", 20, 36.6, .7, 0), ("trireme", 31, 34.2, .7, 1)],
     ),
+    "egypt": dict(
+        box=(24.0, 36.5, 21.5, 32.2), w=1300, res="50", cos=True, graticule=5,
+        title={"en": "The Nile World", "fa": "جهان نیل"},
+        labels=[
+            ("EGYPT", 30.5, 27.5, 18, "r"), ("NUBIA", 32.0, 22.8, 12, "r"), ("SINAI", 34.0, 29.2, 11, "r"),
+            ("LIBYA", 26.0, 29.0, 12, "r"), ("LOWER EGYPT", 28.6, 29.6, 10, "r"), ("UPPER EGYPT", 30.6, 25.4, 10, "r"),
+            ("MEDITERRANEAN SEA", 30.0, 31.6, 12, "s"), ("RED SEA", 34.5, 25.5, 12, "s"), ("NILE", 31.2, 28.0, 11, "s"),
+        ],
+        ranges=[[(33.8, 28.2), (34.2, 28.8), (34.6, 29.4)], [(32.8, 24.0), (33.2, 23.4)]],
+        deserts=[(27.0, 27.5, 2.8, 2.2), (33.5, 26.5, 1.6, 1.8), (29.0, 24.5, 2.0, 1.4)],
+        hills=[(31.5, 29.0, 1.0, .7), (32.8, 26.0, .9, .6)],
+        marshes=[(30.8, 31.2, 1.2, .6)],
+        rivers=[
+            [(31.3, 31.3), (31.2, 30.2), (31.1, 29.0), (31.2, 27.5), (32.0, 26.0), (32.6, 24.5), (32.9, 22.8)],
+        ],
+        creatures=[("serpent", 28.5, 25.5, 1.15, 0, "APEP"), ("bird", 31.4, 30.1, 1.0, 1, "BENNU")],
+        ships=[("dhow", 30.5, 31.4, .7, 0), ("dhow", 33.8, 27.0, .65, 1)],
+    ),
     "scandinavia": dict(
         box=(-24, 30, 51, 71), w=1300, res="50", cos=True, graticule=5,
         title={"en": "The North", "fa": "سرزمین شمال"},
@@ -270,13 +288,16 @@ PINS = {
     "persia": [("Damavand", 53.06, 35.95), ("Ecbatana", 48.51, 34.8), ("Susa", 48.25, 32.19), ("Persepolis", 52.89, 29.99), ("Balkh", 66.9, 36.76)],
     "india": [("Kailash", 81.25, 31.07), ("Hastinapur", 77.55, 29.02), ("Varanasi", 83.0, 25.32), ("Dwarka", 68.97, 22.24), ("Lanka", 80.4, 8.35)],
     "aegean": [("Olympus", 22.36, 40.09), ("Troy", 26.18, 39.96), ("Delphi", 22.5, 38.48), ("Athens", 23.73, 37.98), ("Knossos", 25.16, 35.3)],
+    # Delta triad + Abydos / Thebes / Karnak — display offsets so pin labels
+    # fan out (Karnak east of Thebes; Giza west, Heliopolis NE of Memphis).
+    "egypt": [("Memphis", 31.30, 29.50), ("Giza", 30.88, 30.08), ("Heliopolis", 31.60, 30.35), ("Thebes", 32.45, 25.90), ("Abydos", 31.75, 26.55), ("Karnak", 32.90, 25.35)],
     "scandinavia": [("Uppsala", 17.64, 59.86), ("Birka", 17.64, 59.34), ("Nidaros", 10.4, 63.43), ("Hedeby", 9.42, 54.52), ("Jotunheim", 8.0, 62.0)],
     # Culture pins: Getty Mesopotamia ~44°E 34°N; Iranian plateau (Media–
     # Persis belt, north of Arabia) ~53.5°E 32.5°N; Vedic Madhyadeśa ~77°E 27°N;
     # Olympus 22.4°E 40.1°N; Uppsala 17.6°E 59.9°N.
     "japan": [("Yamato", 135.8, 34.5), ("Ise", 136.7, 34.5), ("Izumo", 132.8, 35.4), ("Fuji", 138.7, 35.4), ("Kyushu", 130.8, 32.5)],
     "china": [("Anyang", 114.3, 36.1), ("Luoyang", 112.4, 34.7), ("Kunlun", 98.5, 36.0), ("Yellow River", 112.0, 35.0), ("Chengdu", 104.1, 30.7)],
-    "world": [("Mesopotamia", 44, 34), ("Persia", 53.5, 32.5), ("India", 77, 27), ("Greece", 22.4, 40.1), ("The North", 17.6, 59.9), ("China", 110, 34), ("Japan", 138, 36)],
+    "world": [("Mesopotamia", 44, 34), ("Persia", 53.5, 32.5), ("India", 77, 27), ("Egypt", 31.2, 27.5), ("Greece", 22.4, 40.1), ("The North", 17.6, 59.9), ("China", 110, 34), ("Japan", 138, 36)],
 }
 
 FA = {
@@ -300,6 +321,9 @@ FA = {
     "ZHONGYUAN": "جونگ‌یوان", "GUANZHONG": "گوانجونگ", "YAN": "یان", "SHU": "شو",
     "KUNLUN": "کونلون", "YELLOW RIVER": "رود زرد", "YANGTZE": "یانگ‌تسه", "SOUTH CHINA SEA": "دریای جنوبی چین",
     "OROCHI": "اوروچی", "YATA": "یاتا", "LONG": "لونگ", "FENG": "فنگ",
+    "EGYPT": "مصر", "NUBIA": "نوبه", "SINAI": "سینا", "LIBYA": "لیبی",
+    "LOWER EGYPT": "مصر سفلی", "UPPER EGYPT": "مصر علیا", "NILE": "نیل",
+    "APEP": "آپوفیس", "BENNU": "بنو",
 }
 
 

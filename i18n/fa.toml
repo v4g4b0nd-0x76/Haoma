@@ -24,6 +24,32 @@
   other = "زیر‌فرهنگ‌ها و شاخه‌های دینی این جهان."
 [traditionsIn]
   other = "در این سنت"
+[sagas]
+  other = "حماسه و روایت‌های بلند"
+[sagaChapters]
+  other = "فصل‌ها"
+[sagaNav]
+  other = "فصل‌های روایت"
+[sagaBack]
+  other = "بازگشت به روایت"
+[sagaProgress]
+  other = "فصل {{ .n }} از {{ .total }}"
+[cardSaga]
+  other = "روایت بلند"
+[homeSagas]
+  other = "گشودن یک روایت بلند"
+[homeSagasLead]
+  other = "اسطوره‌های بلند فصل‌به‌فصل — از آغاز بخوانید و مسیر را پی بگیرید."
+[worldsFilter]
+  other = "جهان‌های نمایش‌داده‌شده"
+[worldsFilterOpen]
+  other = "انتخاب کنید کدام فرهنگ‌ها در صفحهٔ اصلی دیده شوند"
+[worldsFilterApply]
+  other = "ذخیرهٔ جهان‌ها"
+[worldsFilterClose]
+  other = "بستن"
+[worldsFilterHint]
+  other = "جهان‌های پنهان با پیوند مستقیم باز می‌شوند؛ این فقط صفحهٔ اصلی را صافی می‌کند."
 [choose]
   other = "جهان خود را برگزینید"
 [worldPrev]

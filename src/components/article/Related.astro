@@ -20,7 +20,7 @@ const related = (page.frontmatter.related ?? [])
     <h2 id="related-h">{t(page.lang, 'relatedTitle')}</h2>
     <p class="related__hint">{t(page.lang, 'relatedHint')}</p>
     <ul class="cards cards--related">
-      {related.map((entry) => <Card page={entry} />)}
+      {related.map((entry, i) => <Card page={entry} index={i} />)}
     </ul>
   </section>
 )}

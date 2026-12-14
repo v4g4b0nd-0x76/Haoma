@@ -115,6 +115,7 @@ texts put them:
 | middle-east | HUMBABA in the cedar forest (Lebanon/Amanus), MUSHUSSU on the upper Tigris, ANZU in the Zagros |
 | india | GARUDA under the Himalaya, NAGA in Bengal, MAKARA in the southern sea |
 | aegean | SCYLLA at the strait, PYTHON in the Ionian Sea west of Delphi, MINOTAUR on Crete, CHIMERA in Lycia |
+| egypt | APEP (serpent) in the western desert night, BENNU (bird) near Heliopolis |
 | scandinavia | JORMUNGANDR in the North Sea, FENRIR in the mountains, NIDHOGG in the north |
 | world | unnamed sea serpent, dragon and great bird as atlas ornament |
 

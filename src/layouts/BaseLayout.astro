@@ -30,7 +30,9 @@ const {
 
 const dir = lang === 'fa' ? 'rtl' : 'ltr';
 const theme = themeFor(culture);
-const banner = culture !== 'base' && theme.banner ? asset(`img/${theme.banner}`) : null;
+const banner = culture !== 'base' && theme.banner
+  ? `${asset(`img/${theme.banner}`)}?v=night-dense-1`
+  : null;
 
 const manifest = asset(lang === 'fa' ? 'fa/manifest.webmanifest' : 'manifest.webmanifest');
 const siteTitle = lang === 'fa' ? 'هوم' : 'Haoma';
@@ -112,11 +114,11 @@ const showStories = sectionEnabled('stories', culture);
 
     <CookieBanner lang={lang} />
 
-    <script is:inline src={asset('js/site.js')}></script>
+    <script is:inline src={`${asset('js/site.js')}?v=card-scaffold-1`}></script>
     <script is:inline src={asset('js/news-tick.js')}></script>
     <script is:inline src={asset('js/search.js')}></script>
     {showMindmap && <script is:inline src={asset('js/mindmap.js')}></script>}
-    {showRecs && <script is:inline src={asset('js/recs.js')}></script>}
+    {showRecs && <script is:inline src={`${asset('js/recs.js')}?v=card-scaffold-1`}></script>}
     {showStories && <script is:inline src={asset('js/stories.js')}></script>}
     {isHome && <script is:inline src={asset('js/worlds.js')}></script>}
     {isHome && <script is:inline src={asset('js/home-scroll.js')}></script>}

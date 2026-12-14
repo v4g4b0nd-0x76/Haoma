@@ -15,8 +15,12 @@ facts:
 sources:
   - "هزیود، تئوگونی — متن اصلی"
   - "سرودهای هومری — متن اصلی (گزیده)"
+card_bg: "media/greek-meander-seal.svg"
+subculture: olympian-cult
 related:
   - /cultures/greek/characters/athena/
+  - /cultures/greek/characters/demeter/
+  - /cultures/greek/characters/apollo/
   - /compare/odin-zeus/
 ---
 <p class="lead">زئوس پادشاه خدایان المپ و فرمانروای آسمان است. <em>تئوگونی</em> هزیود شعر اصلی تبارشناسی آغازین است؛ حماسه‌های هومر او را از پیش بر تخت اسطوره‌های زندهٔ جنگ و مهمان‌نوازی نشان می‌دهند.</p>

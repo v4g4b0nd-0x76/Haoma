@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <!-- Original: ankh, was-sceptre cue, pyramid corner -->
+  <g stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 18c-7 0-12 5-12 12 0 6 4 10 10 12v34h4V42c6-2 10-6 10-12 0-7-5-12-12-12z" stroke-width="2" opacity=".9"/>
+    <path d="M36 42h24" stroke-width="2" opacity=".85"/>
+    <path d="M14 78L28 52h16L30 78z" stroke-width="1.5" opacity=".7"/>
+    <path d="M70 28v40M66 64h8" stroke-width="1.6" opacity=".75"/>
+  </g>
+</svg>

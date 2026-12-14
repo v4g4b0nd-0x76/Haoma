@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print `region` shortcode lines for the maps (see AI.md, "Map").
 
-    python3 tools/regions.py <world|middle-east|persia|india|aegean|scandinavia> <en|fa>
+    python3 tools/regions.py <world|middle-east|persia|india|aegean|egypt|scandinavia> <en|fa>
 
 Every country, civilization, or reign layer drawn on a map is a ring of lon/lat
 points here, re-derived against the map's own projection (same as genmaps.py,
@@ -234,6 +234,30 @@ R = {
          None,
          [(32.2, 35.2), (33.0, 35.4), (34.0, 35.4), (34.5, 35.0), (34.5, 34.7), (33.8, 34.4),
           (33.0, 34.3), (32.4, 34.5), (32.2, 34.7), (32.1, 35.0)]),
+    ],
+    "egypt": [
+        ("lower-egypt", "Lower Egypt", "مصر سفلی",
+         "The Delta — Memphis, Heliopolis, and the Mediterranean mouth of the Nile.",
+         "دلتا — ممفیس، هلیوپولیس، و دهانهٔ مدیترانه‌ای نیل.",
+         "/cultures/egyptian/",
+         [(29.6, 31.4), (30.4, 31.6), (31.4, 31.7), (32.2, 31.5), (32.4, 30.8), (31.8, 30.2),
+          (31.0, 29.9), (30.2, 30.0), (29.6, 30.6)]),
+        ("upper-egypt", "Upper Egypt", "مصر علیا",
+         "The long valley — Thebes, Abydos, and the southern nomes.",
+         "درهٔ دراز — طیوه، ابیدوس، و نوم‌های جنوبی.",
+         None,
+         [(30.8, 29.6), (31.6, 29.4), (32.4, 28.2), (33.0, 26.5), (33.2, 24.5), (32.8, 23.0),
+          (32.0, 23.2), (31.4, 24.8), (31.0, 26.8), (30.6, 28.5)]),
+        ("nubia", "Nubia", "نوبه",
+         "The land south of the First Cataract — gold, soldiers, and southern kings.",
+         "سرزمین جنوب نخستین آبشار — زر، سپاهیان، و شاهان جنوبی.",
+         None,
+         [(31.6, 22.8), (32.6, 22.6), (33.4, 22.2), (33.2, 21.7), (32.2, 21.7), (31.4, 22.0)]),
+        ("sinai", "Sinai", "سینا",
+         "The triangle between the gulfs — turquoise and desert routes.",
+         "مثلث میان خلیج‌ها — فیروزه و راه‌های بیابان.",
+         None,
+         [(32.6, 29.8), (33.6, 30.0), (34.6, 29.6), (34.4, 28.4), (33.6, 28.0), (32.8, 28.6)]),
     ],
     "scandinavia": [
         ("scandinavia", "Scandinavia", "اسکاندیناوی",

@@ -15,8 +15,12 @@ facts:
 sources:
   - "Hesiod, Theogony — primary"
   - "Homeric Hymns — primary (selected)"
+card_bg: "media/greek-meander-seal.svg"
+subculture: olympian-cult
 related:
   - /cultures/greek/characters/athena/
+  - /cultures/greek/characters/demeter/
+  - /cultures/greek/characters/apollo/
   - /compare/odin-zeus/
 ---
 <p class="lead">Zeus is king of the Olympian gods and ruler of the sky. Hesiod’s <em>Theogony</em> is the main early genealogical poem; Homer’s epics show him already enthroned among the living myths of war and hospitality.</p>

@@ -118,7 +118,7 @@ const themeScript = `(function(){
             ))}
           </div>
           <ul class="cards" data-theme-cards>
-            {themePages.map((entry) => <Card page={entry} />)}
+            {themePages.map((entry, i) => <Card page={entry} index={i} />)}
           </ul>
           <p class="msg" data-theme-empty hidden>{t(lang, 'themeEmpty')}</p>
         </div>
@@ -126,7 +126,7 @@ const themeScript = `(function(){
 
       {!isLibrary && !isAz && !isThemes && (
         <ul class="cards">
-          {page.children.map((child) => <Card page={child} />)}
+          {page.children.map((child, i) => <Card page={child} index={i} />)}
         </ul>
       )}
     </article>

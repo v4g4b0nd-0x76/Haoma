@@ -1,0 +1,29 @@
+{{- /* Chapter list on a saga parent (_index with Params.saga). */ -}}
+{{- if and .Params.saga (eq .Params.sec "sagas") -}}
+{{- $chapters := sort .Pages "Params.weight" "asc" -}}
+{{- if not $chapters }}{{ $chapters = .Pages }}{{ end -}}
+{{- with .Params.chapters -}}
+  {{- /* Optional explicit order: site-root paths */ -}}
+  {{- $ordered := slice -}}
+  {{- range . -}}
+    {{- with site.GetPage . }}{{ $ordered = $ordered | append . }}{{ end -}}
+  {{- end -}}
+  {{- if gt (len $ordered) 0 }}{{ $chapters = $ordered }}{{ end -}}
+{{- end -}}
+{{- if gt (len $chapters) 0 -}}
+<section class="saga-toc" aria-labelledby="saga-toc-h">
+  <h2 id="saga-toc-h">{{ i18n "sagaChapters" }}</h2>
+  <ol class="saga-toc__list">
+  {{- range $i, $c := $chapters -}}
+    <li class="saga-toc__item">
+      <a href="{{ $c.RelPermalink }}">
+        <span class="saga-toc__n" aria-hidden="true">{{ add $i 1 }}</span>
+        <span class="saga-toc__title">{{ $c.Title }}</span>
+        {{- with $c.Params.tagline -}}<span class="saga-toc__tag">{{ . }}</span>{{- end -}}
+      </a>
+    </li>
+  {{- end -}}
+  </ol>
+</section>
+{{- end -}}
+{{- end -}}

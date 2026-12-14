@@ -160,30 +160,31 @@
   }
 
   function cardHtml(p) {
-    var title = p.t || "";
-    var tip = p.g || "";
+    var title = (p.t || "").replace(/</g, "&lt;");
+    var tip = (p.g || "").replace(/</g, "&lt;");
     var href = p.u || "#";
-    var cult = p.c || "";
+    var cult = (p.c || "base").replace(/"/g, "");
+    var kind = p.sec === "history" ? "history" : p.sec === "traditions" ? "tradition" : p.sec === "stories" || p.sec === "sagas" ? "story" : p.sec === "characters" ? "character" : "character";
+    var sigils = {
+      character: "M50 18c-10 0-18 9-18 20 0 8 4 14 10 18L32 82h36L58 56c6-4 10-10 10-18 0-11-8-20-18-20z",
+      story: "M22 50c0-16 12-28 28-28s28 12 28 28-12 28-28 28c-6 0-12-2-16-5M38 42h24M38 50h18M38 58h20",
+      tradition: "M50 14L86 50 50 86 14 50Z M50 32L68 50 50 68 32 50Z",
+      history: "M22 28h56M22 50h56M22 72h56M28 22v56M72 22v56",
+      episode: "M32 22v56l42-28z M78 28v44"
+    };
+    var d = sigils[kind] || sigils.character;
+    var cultLabel = cult.charAt(0).toUpperCase() + cult.slice(1);
     return (
-      '<li class="card card--art card--rec" data-culture="' +
-      cult.replace(/"/g, "") +
-      '">' +
-      '<a class="art art--fall" href="' +
-      href +
-      '" tabindex="-1" aria-hidden="true">' +
-      '<span class="art-fall" aria-hidden="true"></span>' +
-      '<span class="art-lattice" aria-hidden="true"></span>' +
-      '<span class="art-seal" aria-hidden="true"></span></a>' +
-      '<div class="body"><div class="card-top"><span class="card-kind">' +
-      (mount.getAttribute("data-i18n-cta") || "Read") +
-      "</span></div>" +
-      "<h3><a href=\"" +
-      href +
-      '">' +
-      title.replace(/</g, "&lt;") +
-      "</a></h3>" +
-      (tip ? "<p>" + tip.replace(/</g, "&lt;") + "</p>" : "") +
-      '<span class="card-go" aria-hidden="true"></span></div></li>'
+      '<li><a class="card" data-culture="' + cult + '" data-kind="' + kind + '" href="' + href + '">' +
+      '<span class="card__face">' +
+      '<span class="card__rule" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<span class="card__window" aria-hidden="true"><svg class="card__sigil" viewBox="0 0 100 100"><path d="' + d + '"></path></svg></span>' +
+      '<span class="card__title">' + title + "</span>" +
+      '<span class="card__sub">' + (tip || "&nbsp;") + "</span>" +
+      '<span class="card__foot"><i class="seal seal--draft" aria-hidden="true"></i>' +
+      '<span class="card__seal-text">' + (mount.getAttribute("data-i18n-cta") || "Read") + "</span>" +
+      '<span class="card__culture">' + cultLabel + "</span></span>" +
+      "</span></a></li>"
     );
   }
 

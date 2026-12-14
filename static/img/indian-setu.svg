@@ -5,8 +5,6 @@
 .pu{animation:pl 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes pl{to{opacity:.45;transform:scale(1.15)}}
 .dy{animation:dd 22s ease-in-out infinite alternate}.y2{animation-duration:28s;animation-delay:-8s}.y3{animation-duration:19s;animation-delay:-4s}@keyframes dd{to{transform:translateX(46px)}}
 .fl{animation:fk 1.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes fk{to{transform:scale(.8,1.15)}}
-.pt{animation:pf 15s linear infinite;opacity:0}.p2{animation-duration:19s;animation-delay:-7s}.p3{animation-duration:23s;animation-delay:-13s}
-@keyframes pf{0%{transform:translate(0,0) rotate(0);opacity:0}10%{opacity:.7}100%{transform:translate(50px,300px) rotate(220deg);opacity:0}}
 .t0{animation:tw 4s ease-in-out infinite alternate}.t1{animation:tw 6s ease-in-out infinite alternate-reverse}@keyframes tw{to{opacity:.15}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
 <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0f2b"/><stop offset=".5" stop-color="#2e2152"/><stop offset=".8" stop-color="#7b3f58"/><stop offset="1" stop-color="#c4793a"/></linearGradient>
 <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5a42" stop-opacity=".7"/><stop offset=".3" stop-color="#3f2c5e"/><stop offset="1" stop-color="#130e24"/></linearGradient>
@@ -32,5 +30,4 @@
 <g><g class="dy"><ellipse cx="640" cy="282" rx="7" ry="2.6" fill="#5a3a2a"/><ellipse class="fl" cx="640" cy="278" rx="2" ry="4" fill="#ffb347"/></g>
 <g class="dy y2"><ellipse cx="740" cy="290" rx="7" ry="2.6" fill="#5a3a2a"/><ellipse class="fl" cx="740" cy="286" rx="2" ry="4" fill="#ffb347"/></g>
 <g class="dy y3"><ellipse cx="540" cy="292" rx="6" ry="2.2" fill="#5a3a2a"/><ellipse class="fl" cx="540" cy="288" rx="1.8" ry="3.6" fill="#ffb347"/></g></g>
-<use href="#lt" transform="translate(1110 288) scale(1.2)"/><use href="#lt" transform="translate(240 294) scale(.8)"/>
-<g fill="#e39a3b"><ellipse class="pt" cx="200" cy="-10" rx="4" ry="2"/><ellipse class="pt p2" cx="560" cy="-10" rx="3.5" ry="1.8"/><ellipse class="pt p3" cx="900" cy="-10" rx="4" ry="2"/><ellipse class="pt p2" cx="1100" cy="-10" rx="3" ry="1.6"/></g></svg>
+<use href="#lt" transform="translate(1110 288) scale(1.2)"/><use href="#lt" transform="translate(240 294) scale(.8)"/></svg>

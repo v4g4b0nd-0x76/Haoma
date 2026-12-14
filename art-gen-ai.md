@@ -3,7 +3,7 @@
 **Read this before generating any art for Haoma.**  
 This file is for cheaper / weaker image models and agents. Follow sizes, palettes, and bans exactly. Prefer matching existing files over inventing a new look.
 
-**In the site editor:** open **Prompt generator → Art**. Pick the slot (hero, article card, poster…), culture, static vs GIF, and target agent (Claude / Gemini / Midjourney), describe the idea, optionally attach reference images, then **Generate**. That tool embeds live colours from `themes.json` and the sizes below. Claude + this structured brief usually stays on-style; Gemini mode rewrites as a narrative scene (Google’s guidance: describe the scene, don’t keyword-dump) with explicit aspect words. (For page translation, use **Prompt generator → Translation** and [translate-ai.md](translate-ai.md).)
+**In the site editor:** open **Prompt generator → Art**. For list cards prefer the **✦ Card window** slots (window art or sigil placeholder), then culture + **window shape** (arch / oval / cut-corner / barred / pill). Heroes and scenes still use the classic slots. The site owns the notched card scaffold and title — prompts only fill the window. Accents come from `themes.json`. Claude + this structured brief usually stays on-style; Gemini mode rewrites as a narrative scene (describe the scene, don’t keyword-dump) with explicit aspect words. (For page translation, use **Prompt generator → Translation** and [translate-ai.md](translate-ai.md).)
 
 Related docs (do not contradict them):
 
@@ -21,7 +21,7 @@ Related docs (do not contradict them):
 **A night manuscript of myths:** dark, serious, engraved / silhouette storytelling with one culture accent glow — never cartoon, never bright fantasy poster, never photoreal celebrity faces.
 
 Think: antique endpaper + copper-plate silhouette + slow ember light.  
-Not: anime, Disney, Marvel, stock-photo gods, neon cyberpunk, purple-on-white SaaS gradients.
+Not: anime, Disney, Marvel, stock-photo gods, neon cyberpunk, purple-on-white SaaS gradients, fake tarot-deck chrome.
 
 ---
 
@@ -32,7 +32,7 @@ Not: anime, Disney, Marvel, stock-photo gods, neon cyberpunk, purple-on-white Sa
 3. **Copyrighted likenesses** — no film/game/comic characters; evoke texts, not franchises.
 4. **Bright saturated fills** — no neon, no flat candy colours, no white backgrounds.
 5. **Gold-filled creatures** — gold is for **lines, outlines, rays, ornaments**; fills stay dark ink / olive / dusk.
-6. **Busy chrome on cards** — no watermarks, logos, UI mockups, or huge text blocks inside card art (titles live in HTML).
+6. **Busy chrome on cards** — no watermarks, logos, UI mockups, card borders, or huge text blocks inside window art (titles and chrome live in HTML).
 7. **Flashy motion** — no strobe, spin-spam, or sub-2s loops on hero/card art.
 8. **Overwriting** — never replace an existing `static/img/*.svg` banner; add a new file and point `themes.json` / front matter at it.
 9. **External deps in SVG** — no `<script>`, no external fonts/hrefs, no embedded rasters inside banner SVGs.
@@ -120,13 +120,32 @@ Geometric, flat, high-contrast **mask-friendly** white-on-transparent line art (
 
 Slightly taller than banners. Same palette. Example: `static/img/media/cedar-forest.svg` — layered trees, mist bands, tiny human silhouettes for scale, hidden face in canopy. Story first, face second.
 
-### 4.5 Character key art (for `card_bg` or posters)
+### 4.5 Character key art (for legacy `card_bg` or posters)
 
 - **Three-quarter or profile silhouette** preferred over full frontal portrait.
 - Head + shoulders or full figure with **large negative night** around them.
 - Attributes from the **text** (Mehr: covenant / light / horse; Zarathustra: fire / three sparks; Rostam: mace / Rakhsh) — one or two symbols max.
 - No speech bubbles, no modern weapons, no anachronistic armour chrome.
 - Face: simplified planes or full silhouette — not skin-pore realism.
+
+### 4.6 Card window scaffold (preferred for new card art)
+
+Site UI draws the **notched card shape**, title, subtitle, and grade.  
+**AI art only fills the window (or a one-stroke sigil placeholder).** Never draw card borders, titles, or UI chrome in the pixels.
+
+| `data-kind` | Window shape | Compose for |
+|---|---|---|
+| `character` | Arch (rounded top) | Figure / attribute under the arch; night empty at top |
+| `story` / saga | Oval roundel | Symbol inside a circular safe zone |
+| `tradition` | Cut-corner panel | Geometric seal / rite mark; straight cuts |
+| `history` | Rectangle + double bars | Horizontal strata / tablet cue; leave bar room |
+| `episode` | Tall pill | Vertical emblem; avoid wide landscapes |
+
+Use culture accents from `themes.json` (§3.2).  
+**Window recipe:** dark night ground → soft accent glow → one centred engraved subject → large negative space → no text.  
+**Sigil recipe:** `viewBox="0 0 100 100"`, **one stroke**, `fill="none"`, stroke = culture accent, stroke-width `2` — attribute of the entry. Never sticker-cute.
+
+Editor slots: **✦ Card window art** (`640×800`, 4:5) and **✦ Card window sigil** (`100×100` SVG).
 
 ---
 
@@ -136,10 +155,12 @@ Use the slot you were asked for. Wrong aspect = reject.
 
 | Slot | Pixel / viewBox | Aspect | Format | Max size | Notes |
 |---|---|---|---|---|---|
+| **Card window** | `640 × 800` | **4:5** | PNG/WebP or SVG | ≲ 280 KB | Window only — no card border/title |
+| **Card window sigil** | `100 × 100` | **1:1** | SVG stroke-only | tiny | One-stroke path; stroke = culture accent |
 | **Culture / page hero banner** | `1200 × 300` | **4:1** | SVG preferred | ≲ 20 KB SVG | `viewBox="0 0 1200 300"`; CSS anim only; subject near centre |
 | **Home cinema slide** | same as banner | 4:1 | SVG | ≲ 20 KB | Same files as culture banners |
 | **In-article scene / slider still** | `960 × 540` | **16:9** | SVG or PNG/WebP | SVG few hundred KB; raster ≲ 400 KB | Example cedar plates |
-| **Article / category card media** | **800 × 450** (preferred) or 960×540 | **16:9** | PNG/WebP **or GIF** | Static ≲ 350 KB; GIF ≲ 1.5 MB | Front matter `card_bg` + `card_bg_kind` |
+| **Legacy article / category card media** | **800 × 450** (preferred) or 960×540 | **16:9** | PNG/WebP **or GIF** | Static ≲ 350 KB; GIF ≲ 1.5 MB | Front matter `card_bg` + `card_bg_kind` — prefer card-window slots for new work |
 | **Card GIF loop** | **800 × 450** | 16:9 | GIF | ≲ 1.5 MB | 6–12 fps; 2–4 colours + dither sparingly; loop seamless; prefer MP4 if >1 MB (then not for `card_bg` — use static keyframe or compress GIF) |
 | **Character portrait (poster)** | **1080 × 1350** | **4:5** | PNG/WebP | ≲ 600 KB | Vertical; for social / library; not the list-card crop |
 | **Character square** | **1024 × 1024** | 1:1 | PNG/WebP | ≲ 500 KB | Optional alternate |
@@ -215,7 +236,26 @@ serious but colourful night manuscript, slow epic atmosphere,
 match existing hero file {culture hero svg} colours, cast, and layering
 ```
 
-### 7.2 Character card media (16:9)
+### 7.2 Card window (4:5) — preferred for list cards
+
+```
+Haoma card WINDOW ONLY 640x800 4:5, dark night ground,
+culture accent {accent_hex} soft glow,
+{entry} as engraved silhouette / seal inside a {arch|oval|cut-corner|barred|pill} window,
+attribute: {1-2 symbols}, accent only as thin strokes,
+NO card border, NO title text, NO UI,
+night-manuscript mood, not anime, not photoreal
+```
+
+### 7.2a Card window sigil (100×100)
+
+```
+Haoma card sigil SVG viewBox 0 0 100 100, one continuous stroke,
+stroke {accent_hex} width 2 round caps, fill none, transparent background,
+symbol for {entry}: {attribute}, centred, sparse literary seal, not cute sticker
+```
+
+### 7.2b Legacy character card media (16:9)
 
 ```
 Haoma list-card art 800x450 16:9, dark {culture} night palette accent {accent_hex},
@@ -244,7 +284,8 @@ no flash, limited colours, myth manuscript mood
 
 ```
 cartoon, chibi, anime, disney, marvel, photoreal face, stock photo, neon,
-white background, watermark, logo, UI, text, letters, cute smile, glossy 3d,
+white background, watermark, logo, UI, text, letters in art,
+card border in art, title chrome in art, fake tarot deck, cute smile, glossy 3d,
 purple gradient SaaS, oversaturated, busy collage
 ```
 
@@ -281,12 +322,12 @@ Always include `@media (prefers-reduced-motion: reduce){*{animation:none!importa
 ## 9. Agent checklist (tick before delivering)
 
 1. [ ] Correct **slot size / aspect** from §5  
-2. [ ] Culture accent matches `themes.json`  
+2. [ ] Culture accent matches this brief (`themes.json`; §4.6 for card windows)  
 3. [ ] Dark night mood; no white canvas  
-4. [ ] Subject centre-weighted for contain/cover  
+4. [ ] Subject centre-weighted for contain/cover / window shape  
 5. [ ] No banned style from §2  
 6. [ ] SVG banners: CSS-only anim + reduced-motion rule + ≲20 KB  
-7. [ ] Card GIF/static: `card_bg` + `card_bg_kind` documented  
+7. [ ] Card window: no card chrome/title in pixels; OR legacy card: `card_bg` + `card_bg_kind` documented  
 8. [ ] New filename; did **not** overwrite existing banner  
 9. [ ] Licence / credits line ready for the page  
 10. [ ] Maps? Stop — use [MAP-DESIGN.md](MAP-DESIGN.md) instead  
@@ -299,8 +340,8 @@ Always include `@media (prefers-reduced-motion: reduce){*{animation:none!importa
 - **Silhouette first.** If the face fails, drop to profile/silhouette + attribute.
 - **Match a reference file.** Open the current hero in §8 (e.g. `norse-fjord.svg`, `iranian-alborz.svg`) and copy layering (sky → glow → far ridge → near ridge → subject) plus its accuracy notes.
 - **Desaturate.** If output looks like a game splash, multiply a dark night overlay and keep only accent highlights.
-- **Crop for cards.** Export 16:9; do not squeeze a 4:5 poster into the card slot.
-- **When unsure:** generate a **static** 800×450 card plate; skip GIF until the still reads clearly at 200 px height.
+- **Crop for cards.** Prefer **card window 4:5** or a **100×100 sigil**; do not squeeze a wide 16:9 splash into the window.
+- **When unsure:** generate a **static card window** (640×800) or a one-stroke sigil; skip GIF until the still reads at ~180 px wide.
 
 ---
 
@@ -309,7 +350,8 @@ Always include `@media (prefers-reduced-motion: reduce){*{animation:none!importa
 | Asset | Wired by |
 |---|---|
 | Culture banner SVG | `data/themes.json` → `banner` |
-| Card image/GIF | page front matter `card_bg` / `card_bg_kind` (editor form) |
+| Card window / sigil | Card scaffold (`.card__window` / `.card__sigil`); optional media under `static/img/media/` |
+| Legacy card image/GIF | page front matter `card_bg` / `card_bg_kind` (editor form) |
 | Scene plates | shortcodes `fig`, `slider`, `scrollplay` under `static/img/media/` |
 | Atlas seals | `static/img/atlas/<culture>-motifs.svg` (CSS masks) |
 | Maps | `tools/genmaps.py` only |

@@ -1,0 +1,32 @@
+{{- /* Serial nav for saga chapters. Expects a chapter page (Params.sec=sagas, not saga parent). */ -}}
+{{- $parent := .Parent -}}
+{{- if and (eq .Params.sec "sagas") (not .Params.saga) $parent -}}
+{{- $chapters := sort $parent.Pages "Params.weight" "asc" -}}
+{{- if not $chapters }}{{ $chapters = $parent.Pages }}{{ end -}}
+{{- $n := len $chapters -}}
+{{- if gt $n 0 -}}
+{{- $idx := -1 -}}
+{{- range $i, $c := $chapters -}}{{- if eq $c.RelPermalink $.RelPermalink }}{{ $idx = $i }}{{ end -}}{{- end -}}
+{{- $prev := false -}}{{- $next := false -}}
+{{- if ge $idx 0 -}}
+  {{- if gt $idx 0 }}{{ $prev = index $chapters (sub $idx 1) }}{{ end -}}
+  {{- if lt $idx (sub $n 1) }}{{ $next = index $chapters (add $idx 1) }}{{ end -}}
+{{- end -}}
+<nav class="saga-nav" aria-label="{{ i18n "sagaNav" }}">
+  <a class="saga-nav__back" href="{{ $parent.RelPermalink }}">{{ i18n "sagaBack" }}</a>
+  {{- if ge $idx 0 -}}
+  <p class="saga-nav__progress" aria-live="polite">{{ i18n "sagaProgress" (dict "n" (add $idx 1) "total" $n) }}</p>
+  {{- end -}}
+  <div class="saga-nav__steps">
+    {{- if $prev -}}
+    <a class="saga-nav__prev" href="{{ $prev.RelPermalink }}" rel="prev"><span aria-hidden="true">‹</span> {{ $prev.Title }}</a>
+    {{- else -}}
+    <span class="saga-nav__prev is-disabled" aria-hidden="true"></span>
+    {{- end -}}
+    {{- if $next -}}
+    <a class="saga-nav__next" href="{{ $next.RelPermalink }}" rel="next">{{ $next.Title }} <span aria-hidden="true">›</span></a>
+    {{- end -}}
+  </div>
+</nav>
+{{- end -}}
+{{- end -}}

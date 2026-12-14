@@ -1,4 +1,4 @@
-/* Home: light scroll-reveal per panel (tablet+). Avoids snap/blur jank. */
+/* Home: scroll-reveal per panel + light motif stagger (tablet+). No snap/blur jank. */
 (function () {
   if (!document.body || !document.body.classList.contains("is-home")) return;
   var reduced = false;
@@ -14,7 +14,6 @@
   var panels = [].slice.call(document.querySelectorAll("[data-home-panel], .home-panel"));
   if (!panels.length) return;
 
-  /* One reveal per section — fewer simultaneous transitions while scrolling */
   panels.forEach(function (p) {
     if (p.classList.contains("cine")) return;
     p.classList.add("home-reveal");
@@ -30,9 +29,16 @@
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target;
-        /* rAF: apply class on next frame so it doesn't fight the scroll sample */
         requestAnimationFrame(function () {
           el.classList.add("is-in");
+          var kids = el.querySelectorAll(".home-reveal-child, .cards > .card, .saga-toc__item, .story-rail .story-card");
+          kids.forEach(function (kid, i) {
+            kid.style.setProperty("--reveal-i", String(Math.min(i, 8)));
+            kid.classList.add("home-reveal-child");
+            requestAnimationFrame(function () {
+              kid.classList.add("is-in");
+            });
+          });
         });
         io.unobserve(el);
       });
@@ -44,7 +50,6 @@
     io.observe(p);
   });
 
-  /* If already on-screen at load, reveal without waiting for a stuttery first scroll */
   requestAnimationFrame(function () {
     pending.forEach(function (p) {
       var r = p.getBoundingClientRect();
@@ -54,4 +59,26 @@
       }
     });
   });
+
+  /* Soft parallax on cine foreground only */
+  var sfg = document.querySelector(".cine .slide.on .sfg, .cine .sfg");
+  var cine = document.querySelector(".cine");
+  if (sfg && cine) {
+    var ticking = false;
+    window.addEventListener(
+      "scroll",
+      function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          var y = window.scrollY || 0;
+          var h = cine.offsetHeight || 1;
+          var t = Math.max(0, Math.min(1, y / h));
+          sfg.style.transform = "translate3d(0," + (t * -12).toFixed(2) + "px,0) scale(" + (1.02 + t * 0.02).toFixed(3) + ")";
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+  }
 })();

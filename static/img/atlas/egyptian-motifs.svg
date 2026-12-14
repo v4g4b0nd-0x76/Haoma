@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none">
+  <!-- Egyptian seal: winged sun disk + ankh (original geometric) -->
+  <g transform="translate(160 160)" stroke="#fff">
+    <circle r="120" stroke-width="1.1" opacity=".4"/>
+    <circle r="112" stroke-width="1.8" opacity=".7"/>
+    <!-- winged disk -->
+    <g stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+      <ellipse cx="0" cy="-8" rx="18" ry="10" stroke-width="1.6"/>
+      <circle cx="0" cy="-8" r="6" stroke-width="1.3"/>
+      <path d="M-20-8c-28-18-52-10-70 8M-22-2c-24-8-44-2-58 12" stroke-width="1.35"/>
+      <path d="M20-8c28-18 52-10 70 8M22-2c24-8 44-2 58 12" stroke-width="1.35"/>
+      <!-- ankh -->
+      <path d="M0 18c-8 0-14 5.5-14 13s5 12 12 14v36h4V45c7-2 12-6.5 12-14s-6-13-14-13z" stroke-width="1.8"/>
+      <path d="M-16 45h32" stroke-width="1.8"/>
+      <!-- was cue -->
+      <path d="M78 20v70M72 82h12" stroke-width="1.4" opacity=".7"/>
+    </g>
+  </g>
+</svg>

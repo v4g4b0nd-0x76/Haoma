@@ -145,6 +145,9 @@ function kindFor(id: string): PageKind {
     if (parts.length === 1) return 'culture-index';
     if (parts.length === 2) return 'culture-hub';
     if (parts.length === 3) return 'section';
+    /* cultures/<c>/sagas/<slug> = saga parent; .../<slug>/<chapter> = chapter */
+    if (parts[2] === 'sagas' && parts.length === 4) return 'saga';
+    if (parts[2] === 'sagas' && parts.length >= 5) return 'chapter';
     return 'article';
   }
   if (top === 'episodes') return parts.length === 1 ? 'episodes-index' : 'episode';
@@ -232,7 +235,7 @@ export function episodes(index: ContentIndex, lang: Lang): Page[] {
 
 export function leaves(index: ContentIndex, lang: Lang): Page[] {
   return index.byLang[lang]
-    .filter((page) => page.kind === 'article')
+    .filter((page) => page.kind === 'article' || page.kind === 'chapter' || page.kind === 'saga')
     .sort(comparePages);
 }
 

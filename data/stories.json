@@ -119,6 +119,60 @@
       ]
     },
     {
+      "id": "grain-mother",
+      "culture": "greek",
+      "title": "Torch over Eleusis",
+      "blurb": "Demeter walks nine days without nectar while the earth refuses seed. The Homeric Hymn turns a mother’s search into the founding story of the Mysteries — told here chapter by chapter.",
+      "motif": "meander",
+      "animated": true,
+      "links": [
+        {
+          "path": "/cultures/greek/sagas/homeric-hymn-demeter/",
+          "label": "Open the Demeter saga"
+        },
+        {
+          "path": "/cultures/greek/characters/demeter/",
+          "label": "Meet Demeter"
+        }
+      ]
+    },
+    {
+      "id": "night-bark",
+      "culture": "egyptian",
+      "title": "Night Bark over the Duat",
+      "blurb": "Each night the sun enters the underworld and must be defended against Apophis. Egyptian night books are not children’s bedtime — they are maps of peril and rebirth. Meet Ra as the Egyptians painted him in the dark hours.",
+      "motif": "zigzag",
+      "animated": true,
+      "links": [
+        {
+          "path": "/cultures/egyptian/characters/ra/",
+          "label": "Read about Ra"
+        },
+        {
+          "path": "/cultures/egyptian/traditions/solar-cult/",
+          "label": "Solar cult"
+        }
+      ]
+    },
+    {
+      "id": "green-king",
+      "culture": "egyptian",
+      "title": "The Green King",
+      "blurb": "Osiris dies into kingship of the west. Isis searches; Horus claims the throne. Walk the cycle chapter by chapter — and keep Plutarch’s late Greek plot separate from earlier Egyptian ritual speech.",
+      "motif": "zigzag",
+      "animated": false,
+      "links": [
+        {
+          "path": "/cultures/egyptian/sagas/isis-and-osiris/",
+          "label": "Open the Isis–Osiris saga"
+        },
+        {
+          "path": "/cultures/egyptian/characters/osiris/",
+          "label": "Meet Osiris"
+        }
+      ]
+    },
+    {
       "id": "wild-friend",
       "culture": "mesopotamian",
       "title": "Made of Clay and Grass",
@@ -371,6 +425,60 @@
         {
           "path": "/cultures/greek/characters/athena/",
           "label": "خواندن دربارهٔ آتنا"
+        }
+      ]
+    },
+    {
+      "id": "grain-mother",
+      "culture": "greek",
+      "title": "مشعل بر الئوسیسی",
+      "blurb": "دِمِتِر نه روز بی‌شهد می‌گردد و زمین دانه را دریغ می‌کند. سرود هومری جست‌وجوی مادر را به داستان بنیان اسرار بدل می‌کند — اینجا فصل‌به‌فصل.",
+      "motif": "meander",
+      "animated": true,
+      "links": [
+        {
+          "path": "/cultures/greek/sagas/homeric-hymn-demeter/",
+          "label": "گشودن روایت دِمِتِر"
+        },
+        {
+          "path": "/cultures/greek/characters/demeter/",
+          "label": "آشنایی با دِمِتِر"
+        }
+      ]
+    },
+    {
+      "id": "night-bark",
+      "culture": "egyptian",
+      "title": "قایق شب بر دوات",
+      "blurb": "هر شب خورشید به جهان زیرین می‌رود و باید در برابر آپوفیس دفاع شود. کتاب‌های شب مصر قصهٔ کودکانه نیستند — نقشه‌های خطر و نوزایی‌اند. رع را چنان ببین که مصریان در ساعات تاریک نقاشی کردند.",
+      "motif": "zigzag",
+      "animated": true,
+      "links": [
+        {
+          "path": "/cultures/egyptian/characters/ra/",
+          "label": "خواندن دربارهٔ رع"
+        },
+        {
+          "path": "/cultures/egyptian/traditions/solar-cult/",
+          "label": "آیین خورشیدی"
+        }
+      ]
+    },
+    {
+      "id": "green-king",
+      "culture": "egyptian",
+      "title": "شاه سبز",
+      "blurb": "ازیریس به شاهی غرب می‌میرد. ایزیس می‌جوید؛ حوروس تخت را می‌طلبد. چرخه را فصل‌به‌فصل بخوانید — و طرح دیر یونانی پلوتارک را از سخن آیینی کهن مصر جدا نگه دارید.",
+      "motif": "zigzag",
+      "animated": false,
+      "links": [
+        {
+          "path": "/cultures/egyptian/sagas/isis-and-osiris/",
+          "label": "گشودن حماسهٔ ایزیس–ازیریس"
+        },
+        {
+          "path": "/cultures/egyptian/characters/osiris/",
+          "label": "آشنایی با ازیریس"
         }
       ]
     },
